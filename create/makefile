@@ -2,13 +2,11 @@
 #
 # BUILDS THE 'create' PROGRAM
 
-# GLOBAL MACROS
+TARG = create
+
+all: $(TARG)
 
 include ../etc.mk
-
-# DEPENDENCIES
-
-ALL: create
 
 create: create.o ../matrxfns.o
 	$(LD) create.o ../matrxfns.o -lm
@@ -16,4 +14,3 @@ create: create.o ../matrxfns.o
 
 create.o: create.c
 	$(CC) create.c
-

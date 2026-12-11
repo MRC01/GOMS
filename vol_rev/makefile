@@ -2,13 +2,11 @@
 #
 # BUILDS THE 'vol_rev' PROGRAM
 
-# GLOBAL MACROS
+TARG = vol_rev
+
+all: $(TARG)
 
 include ../etc.mk
-
-# DEPENDENCIES
-
-ALL: vol_rev
 
 vol_rev: vol_rev.o ../ptlist.o ../matrxfns.o
 	$(LD) vol_rev.o ../ptlist.o ../matrxfns.o -lm
@@ -16,4 +14,3 @@ vol_rev: vol_rev.o ../ptlist.o ../matrxfns.o
 
 vol_rev.o: vol_rev.c ../common.h ../ptlist.h ../matrxfns.h
 	$(CC) vol_rev.c
-

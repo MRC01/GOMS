@@ -1,10 +1,12 @@
-#FILE: makefile
+# FILE: makefile
+#
+# BUILDS THE 'view_dyn' PROGRAM
 
-# LOAD GLOBAL G.O.M.S. MAKE MACROS
+TARG = view_dyn
+
+all: $(TARG)
 
 include ../etc.mk
-
-ALL: view_dyn
 
 view_dyn: view_dyn.o ../matrxfns.o ../graphics.o
 	$(LD) view_dyn.o ../matrxfns.o ../graphics.o $(shell sdl2-config --cflags --libs) -lm

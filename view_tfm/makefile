@@ -1,11 +1,12 @@
-#FILE: makefile
+# FILE: makefile
 #
+# BUILDS THE 'view_tfm' PROGRAM
 
-# LOAD GLOBAL G.O.M.S. MAKE MACROS
+TARG = view_tfm
+
+all: $(TARG)
 
 include ../etc.mk
-
-ALL: view_tfm
 
 view_tfm: view_tfm.o ../matrxfns.o
 	$(LD) view_tfm.o ../matrxfns.o -lm
@@ -13,4 +14,3 @@ view_tfm: view_tfm.o ../matrxfns.o
 
 view_tfm.o: view_tfm.c ../common.h ../matrxfns.h
 	$(CC) view_tfm.c
-

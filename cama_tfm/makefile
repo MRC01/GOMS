@@ -1,13 +1,12 @@
-#FILE: makefile
+# FILE: makefile
 #
+# BUILDS THE 'cama_tfm' PROGRAM
 
-# LOAD GLOBAL G.O.M.S. MAKE MACROS
+TARG = cama_tfm
+
+all: $(TARG)
 
 include ../etc.mk
-
-# DEPENDENCIES
-
-ALL: cama_tfm
 
 cama_tfm: cama_tfm.o ../matrxfns.o
 	$(LD) cama_tfm.o ../matrxfns.o -lm

@@ -2,11 +2,11 @@
 #
 # GENERATES THE GOMS SYSTEM
 
+all: modules targets binaries
+
 include etc.mk
 
 # UPDATE LINK MODULES, THEN EXECUTABLE PROGRAMS
-
-ALL: modules targets bin
 
 modules: matrxfns.o ptstack.o ptlist.o edgelist.o graphics.o targets
 
@@ -25,7 +25,7 @@ edgelist.o: edgelist.c edgelist.h
 graphics.o: graphics.c graphics.h
 	$(CC) graphics.c
 
-bin: ALWAYS
+binaries:
 	mkdir -p bin
 	cp assemble/assemble bin
 	cp cama_tfm/cama_tfm bin
@@ -41,8 +41,7 @@ bin: ALWAYS
 	cp view_tfm/view_tfm bin
 	cp view/view bin
 
-clean: ALWAYS
-	rm -f *.o
+clean::
 	cd assemble ; make clean
 	cd cama_tfm ; make clean
 	cd clip ; make clean

@@ -2,15 +2,14 @@
 #
 # BUILDS THE 'assemble' PROGRAM
 
-# FOR UNIX, USE:
+TARG = assemble
+
+all: $(TARG)
+
 include ../etc.mk
-
-# DEPENDENCIES
-
-ALL: assemble
 
 assemble: assemble.o
 	$(LD) assemble.o
 
-assemble.obj: assemble.c
+assemble.o: assemble.c
 	$(CC) assemble.c

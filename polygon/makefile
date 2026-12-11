@@ -2,13 +2,11 @@
 #
 # BUILDS THE 'polygon' PROGRAM
 
-# GLOBAL MACROS
+TARG = polygon
+
+all: $(TARG)
 
 include ../etc.mk
-
-# DEPENDENCIES
-
-ALL: polygon
 
 polygon: polygon.o
 	$(LD) polygon.o

@@ -7,9 +7,6 @@ SHELL = /bin/bash
 CC = cc -O3 -c
 LD = cc -o $@
 
-ALL:
-
-ALWAYS:
-
-clean: ALWAYS
+clean::
 	rm -f *.o
+	rm -f $(TARG)

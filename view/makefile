@@ -2,15 +2,11 @@
 #
 # BUILDS THE 'view' PROGRAM
 
-# GLOBAL MACROS
+TARG = view
+
+all: $(TARG)
 
 include ../etc.mk
-
-# LOCAL MACROS
-
-# DEPENDENCIES
-
-ALL: view
 
 view: view.o ../graphics.o
 	$(LD) view.o ../graphics.o $(shell sdl2-config --cflags --libs)

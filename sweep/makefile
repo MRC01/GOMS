@@ -2,13 +2,11 @@
 #
 # BUILDS THE 'sweep' PROGRAM
 
-# GLOBAL MACROS
+TARG = sweep
+
+all: $(TARG)
 
 include ../etc.mk
-
-# DEPENDENCIES
-
-ALL: sweep
 
 sweep: sweep.o
 	$(LD) sweep.o ../matrxfns.o ../ptstack.o ../ptlist.o -lm
@@ -16,4 +14,3 @@ sweep: sweep.o
 
 sweep.o: sweep.c ../common.h ../matrxfns.h ../ptstack.h ../ptlist.h
 	$(CC) sweep.c
-

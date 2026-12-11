@@ -2,13 +2,11 @@
 #
 # BUILDS THE 'tranform' PROGRAM
 
-# GLOBAL MACROS
+TARG = tranform
+
+all: $(TARG)
 
 include ../etc.mk
-
-# DEPENDENCIES
-
-ALL: tranform
 
 tranform: tranform.o ../matrxfns.o
 	$(LD) tranform.o ../matrxfns.o -lm

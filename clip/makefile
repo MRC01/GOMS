@@ -1,14 +1,12 @@
 # FILE: makefile
 #
-# GENERATES THE 'clip' EXECUTABLE
+# BUILDS THE 'clip' PROGRAM
 
-# GLOBAL MACROS
+TARG = clip
+
+all: $(TARG)
 
 include ../etc.mk
-
-# DEPENDENCIES
-
-ALL: clip
 
 clip: clip.o ../matrxfns.o ../ptlist.o
 	$(LD) clip.o ../matrxfns.o ../ptlist.o -lm
