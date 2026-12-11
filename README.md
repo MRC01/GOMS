@@ -20,7 +20,11 @@ using Turbo C.
 37 years later, I got bored and decided to get this old code working on my Ubuntu Linux system.
 I used SDL 2 for the graphics, since it is simple to use.
 
-The code works, but consider it "as-is" - inefficient and buggy.
+The code works, but consider it "as-is" - inefficient and buggy,
+slapped together quickly and under stress to meet deadlines.
 Even though that old PC was maxxed out at 640 kB RAM,
 complex pictures took 100+ kB to store, so it couldn't hold entire pictures in RAM.
-Thus it processes data on-the-fly as it reads it from disk.
+Thus it processes data from disk files, reading on-the-fly, processing a single polygon at a time.
+One exception is hidden surface removal, which requires comparing polygons to each other to compute intersections.
+Here, GOMS uses edge and point lists and stacks.
+These are implemented directly with pointers, since C++ and STL didn't exist.
