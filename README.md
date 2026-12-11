@@ -27,4 +27,4 @@ complex pictures took 100+ kB to store, so it couldn't hold entire pictures in R
 Thus it processes data from disk files, reading on-the-fly, processing a single polygon at a time.
 One exception is hidden surface removal, which requires comparing polygons to each other to compute intersections.
 Here, GOMS uses edge and point lists and stacks.
-These are implemented directly with pointers, since C++ and STL didn't exist.
+These are implemented directly with pointers, since C++ and STL didn't exist back then.
