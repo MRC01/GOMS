@@ -9,8 +9,7 @@ We built a simple system to model, transform and view objects.
 
 The class projects involved creating models of everyday objects:
 balls, cups, etc. modeling and displaying them.
-
-The final project was to model and view the hall outside the classroom.
+The final project was to model and display the hall outside the classroom.
 
 Back then I wrote the code on my Leading Edge Model D,
 a 4.77 MHz IBM XT clone with Hercules 720x348 graphics,
