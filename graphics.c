@@ -1,0 +1,74 @@
+#include <stdio.h>
+#include <unistd.h>
+
+#include "graphics.h"
+
+#define	WIN_TITLE = "GOMS"
+
+bool gr_init(GrWin *g)
+{
+	return gr_init_size(g, GR_WIDTH, GR_HEIGHT);
+}
+
+bool gr_init_size(GrWin *g, int lenx, int leny)
+{
+	SDL_Window		*win;
+	SDL_Renderer	*ren;
+
+	if(SDL_Init(SDL_INIT_VIDEO))
+	{
+		// SDL init failed
+		printSdlError("SDL_Init");
+		return true;
+	}
+	win = SDL_CreateWindow("GOMS", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, lenx, leny, 0);
+	if(win)
+		g->win = win;
+	else
+	{
+		printSdlError("SDL_CreateWindow");
+		return true;
+	}
+	ren = SDL_CreateRenderer(win, -1, 0);
+	if(ren)
+		g->ren = ren;
+	else
+	{
+		printSdlError("SDL_CreateRenderer");
+		return true;
+	}
+
+	// Set the default draw color to white/grey
+	SDL_SetRenderDrawColor(g->ren, 200, 200, 200, SDL_ALPHA_OPAQUE);
+
+	return false;
+}
+
+void gr_clear(GrWin *g)
+{
+	SDL_SetRenderDrawColor(g->ren, 0, 0, 0, SDL_ALPHA_OPAQUE);
+	SDL_RenderClear(g->ren);
+	SDL_SetRenderDrawColor(g->ren, 200, 200, 200, SDL_ALPHA_OPAQUE);
+}
+
+void gr_show(GrWin *g)
+{
+	SDL_RenderPresent(g->ren);
+}
+
+int gr_line(GrWin *g, double x1, double y1, double x2, double y2)
+{
+	return SDL_RenderDrawLineF(g->ren, x1, y1, x2, y2);
+}
+
+void gr_close(GrWin *g)
+{
+	SDL_DestroyRenderer(g->ren);
+	SDL_DestroyWindow(g->win);
+	SDL_Quit();
+}
+
+void printSdlError(char *fn)
+{
+		fprintf(stderr, "SDL %s failed: %s\n", fn, SDL_GetError());
+}
