@@ -1,3 +1,5 @@
+GOMS: Graphics Object Modeling System
+
 In 1988-1989 I took 3-D computer graphics at UC Davis.
 
 In this class we derived the math for doing 3-D graphics:
