@@ -19,7 +19,7 @@
 
 
 Ptstack	stack1=NULL, stack2=NULL, FaceStk=NULL;
-Ptlist	FaceLst=NULL;
+PtList	FaceLst=NULL;
 
 
 /*
@@ -71,9 +71,9 @@ int GetNextPol(FILE *frd, Vector fP1, Vector fP2, double dist, int DoFaces) {
 			PushPoint(&FaceStk, p1);
 			PushPoint(&FaceStk, p2);
 			PushPoint(&FaceStk, p3);
-			AddPoint(&FaceLst, v1);
-			AddPoint(&FaceLst, v2);
-			AddPoint(&FaceLst, v3);
+			PtListAdd(&FaceLst, v1);
+			PtListAdd(&FaceLst, v2);
+			PtListAdd(&FaceLst, v3);
 		}
 		while (fscanf(frd, "%s", word) != EOF && strcmp(word, "POLYGON") != 0) {
 			p3[0] = atof(word);
@@ -84,7 +84,7 @@ int GetNextPol(FILE *frd, Vector fP1, Vector fP2, double dist, int DoFaces) {
 			PushPoint(&stack2, v3);
 			if (DoFaces) {
 				PushPoint(&FaceStk, p3);
-				AddPoint(&FaceLst, v3);
+				PtListAdd(&FaceLst, v3);
 			}
 		}
 		for (c=0; c<3; c++) {
@@ -124,8 +124,8 @@ void AddFaces(FILE *fwt) {
 		fprintf(fwt, "%lf %lf %lf ", p[0], p[1], p[2]);
 	}
 	fputs("\nPOLYGON ", fwt);
-	while (!ListEmpty(FaceLst)) {
-		GetPoint(&FaceLst, p);
+	while (!PtListIsEmpty(FaceLst)) {
+		PtListGet(&FaceLst, p);
 		fprintf(fwt, "%lf %lf %lf ", p[0], p[1], p[2]);
 	}
 	fputs("\n", fwt);

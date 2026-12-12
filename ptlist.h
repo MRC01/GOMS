@@ -2,27 +2,34 @@
  * IT CONTAINS THE HEADERS FOR THE 'PTLIST.C' MODULE,
  * WHICH IMPLEMENTS A FIFO LIST OF VECTORS
  *
+ * A PTLIST (POINT LIST) IS A LIST OF POINTS,
+ *	ALSO CALLED A POLYGON
+ *
  * RESTRICTIONS:
  *	THIS FILE REFERENCES THE GOMS DATA TYPES
  *	SOURCE INCLUDING THIS FILE MUST FIRST INCLUDE THE GOMS HEADER
  */
 
-struct Lstnode {
+struct PtLstNode {
 	Vector v;
-	struct Lstnode *next;
+	struct PtLstNode *next;
 };
-typedef struct Lstnode *Ptnode;
+typedef struct PtLstNode *PtNode;
 
 typedef
-	struct Lst {
-		Ptnode	head;
-		Ptnode	tail;
-	} *Ptlist;
+	struct PtLstMain {
+		PtNode	head;
+		PtNode	tail;
+	} *PtList;
 
-void	AddPoint(Ptlist *, Vector),
-		GetPoint(Ptlist *, Vector),
-		PeekLst(Ptlist, Vector),
-		ClearList(Ptlist *),
-		PrintList(Ptlist);
+typedef PtList Polygon;
 
-int		ListEmpty(Ptlist);
+void	PtListAdd(PtList *, Vector),
+		PtListGet(PtList *, Vector),
+		PtListPeek(PtList, Vector),
+		PtListClear(PtList *),
+		PtListPrint(PtList);
+
+PtNode	PtListItr(PtList);
+
+int		PtListIsEmpty(PtList);

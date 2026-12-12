@@ -25,7 +25,7 @@ int 		FirstTime=1,
 			Sxsize, Sysize, error;
 double		theta,phi,cpos[4],catt[4],DirView[4],v[4],vnew[4],
 			fov,npd,fpd,
-			xInc,yInc,zInc,fovInc;
+			xInc,yInc,zInc,fovInc,
 			sx, sy, xe, ye, W_Sxrat, W_Syrat;
 Matrix		m[6];
 char		word[WORDLENGTH+1],s[81],

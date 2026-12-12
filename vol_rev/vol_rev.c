@@ -24,7 +24,7 @@ Matrix	revolve;
  * PUTS ITS REVOLVED IMAGE INTO list2
  * RETURNS 0 IF FILE IS INITIALLY AT EOF, 1 OTHERWISE
 */
-int GetNextPol(Ptlist *list1, Ptlist *list2) {
+int GetNextPol(PtList *list1, PtList *list2) {
 	Vector		p,q;
 	char		word[WORDLENGTH+1];
 
@@ -32,11 +32,11 @@ int GetNextPol(Ptlist *list1, Ptlist *list2) {
 			p[0] = atof(word);
 			fscanf(frd,"%lf %lf",p+1,p+2);
 			p[3] = 1;
-			AddPoint(list1, p);
+			PtListAdd(list1, p);
 			Vect_Matr(p, revolve, q);
-			AddPoint(list2, q);
+			PtListAdd(list2, q);
 	}
-	return !ListEmpty(*list1);
+	return !PtListIsEmpty(*list1);
 }
 
 
@@ -45,15 +45,15 @@ int GetNextPol(Ptlist *list1, Ptlist *list2) {
  * REVOLVES list1 INTO list3
  * EMPTIES list1
 */
-void UpdateLists(Ptlist *list1, Ptlist *list2, Ptlist *list3) {
+void UpdateLists(PtList *list1, PtList *list2, PtList *list3) {
 	Vector	   p, q;
 
-	while(!ListEmpty(*list1)) {
-		GetPoint(list1, p);
+	while(!PtListIsEmpty(*list1)) {
+		PtListGet(list1, p);
 		p[3] = 1;
 		Vect_Matr(p, revolve, q);
-		AddPoint(list2, p);
-		AddPoint(list3, q);
+		PtListAdd(list2, p);
+		PtListAdd(list3, q);
 	}
 }
 
@@ -73,24 +73,24 @@ void AddPol (Vector p1, Vector p2, Vector p3, Vector p4) {
 
 
 
-void dochunk(Ptlist *list1, Ptlist *list2, Ptlist *list3) {
+void dochunk(PtList *list1, PtList *list2, PtList *list3) {
 	Vector	p1, p2, q1, q2, Ptemp, Qtemp;
 	register char	c;
 
-	GetPoint(list1, p1);
-	GetPoint(list2, q1);
-	AddPoint(list3, q1);
+	PtListGet(list1, p1);
+	PtListGet(list2, q1);
+	PtListGet(list3, q1);
 	for (c=0; c<3; c++) {
 		Ptemp[c] = p1[c];
 		Qtemp[c] = q1[c];
 	}
-	while (!ListEmpty(*list1)) {
-		PeekLst(*list1, p2);
-		PeekLst(*list2, q2);
+	while (!PtListIsEmpty(*list1)) {
+		PtListPeek(*list1, p2);
+		PtListPeek(*list2, q2);
 		AddPol(q1, p1, p2, q2);
-		GetPoint(list1, p1);
-		GetPoint(list2, q1);
-		AddPoint(list3, q1);
+		PtListGet(list1, p1);
+		PtListGet(list2, q1);
+		PtListAdd(list3, q1);
 	}
 	for (c=0; c<3; c++) {
 		p2[c] = Ptemp[c];
@@ -104,7 +104,7 @@ void dochunk(Ptlist *list1, Ptlist *list2, Ptlist *list3) {
 void main(int argc, char *argv[]) {
 	int	chunk,	chunks;
 	double	ChunkSize;
-	Ptlist	source=NULL, target=NULL, targdup=NULL;
+	PtList	source=NULL, target=NULL, targdup=NULL;
 	char	tmp[WORDLENGTH+1];
 
 	if (argc==1) {
@@ -141,7 +141,7 @@ void main(int argc, char *argv[]) {
 			UpdateLists(&targdup, &source, &target);
 			dochunk(&source, &target, &targdup);
 		}
-		ClearList(&targdup);
+		PtListClear(&targdup);
 	}
 	fclose(fwt);
 	fclose(frd);

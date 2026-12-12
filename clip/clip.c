@@ -16,10 +16,10 @@
 
 
 Vector	p, v;
-Ptlist	SourceList, ClipList;
+PtList	SourceList, ClipList;
 
 
-void clip(Ptlist *Outlist, Vector l1, Vector l2) {
+void clip(PtList *Outlist, Vector l1, Vector l2) {
 	Vector	i, v1, v2;
 	double	d1, d2, t;
 	unsigned register char
@@ -33,31 +33,31 @@ void clip(Ptlist *Outlist, Vector l1, Vector l2) {
 	d2 = Dot_Prod(v, v2);
 
 	if (d1 >= 0 && d2 >= 0)
-		AddPoint(Outlist, l1);
+		PtListAdd(Outlist, l1);
 	else
 		if (!(d1 < 0 && d2 < 0)) {
 			t = d1 / (d1 - d2);
 			for (c = 0; c < 3; c++)
 				i[c] = l1[c] + t * (l2[c] - l1[c]);
 			if (d1 > 0)
-				AddPoint(Outlist, l1);
-			AddPoint(Outlist, i);
+				PtListAdd(Outlist, l1);
+			PtListAdd(Outlist, i);
 	  }
 }
 
 
-void ClipShape(Ptlist *Inlist, Ptlist *Outlist) {
+void ClipShape(PtList *Inlist, PtList *Outlist) {
 	Vector	fp, l1, l2;
 	register unsigned char
 		c;
 
-	if (!ListEmpty(*Inlist)) {
-		GetPoint(Inlist, l1);
+	if (!PtListIsEmpty(*Inlist)) {
+		PtListGet(Inlist, l1);
 		for (c = 0; c < 3; c++)
 		fp[c] = l1[c];
 	}
-	while (!ListEmpty(*Inlist)) {
-		GetPoint(Inlist, l2);
+	while (!PtListIsEmpty(*Inlist)) {
+		PtListGet(Inlist, l2);
 		clip(Outlist, l1, l2);
 		for (c = 0; c < 3; c++)
 			l1[c] = l2[c];
@@ -68,7 +68,7 @@ void ClipShape(Ptlist *Inlist, Ptlist *Outlist) {
 
 /* READ A SINGLE POLYGON INTO A POINT LIST
 */
-void ReadShape(FILE *fptr, Ptlist *list) {
+void ReadShape(FILE *fptr, PtList *list) {
 	Vector	p;
 	long int LastPos;
 	char	word[WORDLENGTH];
@@ -79,7 +79,7 @@ void ReadShape(FILE *fptr, Ptlist *list) {
 			strcmp(word, "POLYGON") != 0) {
 	    p[0] = atof(word);
 	    fscanf(fptr, "%lf %lf", p+1, p+2);
-	    AddPoint(list, p);
+	    PtListAdd(list, p);
 	    LastPos = ftell(fptr);
 	  }
 	  if (!feof(fptr))
@@ -88,12 +88,12 @@ void ReadShape(FILE *fptr, Ptlist *list) {
 }
 
 
-void WriteShape(FILE *fptr, Ptlist *list) {
+void WriteShape(FILE *fptr, PtList *list) {
 	Vector	p;
 
 	fputs("POLYGON ", fptr);
-	while(!ListEmpty(*list)) {
-		GetPoint(list, p);
+	while(!PtListIsEmpty(*list)) {
+		PtListGet(list, p);
 		fprintf(fptr, "%lf %lf %lf ", p[0], p[1], p[2]);
 	}
 	fputs("\n",fptr);
@@ -135,13 +135,13 @@ void main(int argc, char *argv[]) {
 	while (feof(frd) == 0) {
 		ReadShape(frd, &SourceList);
 		ClipShape(&SourceList, &ClipList);
-		if (!ListEmpty(ClipList))
+		if (!PtListIsEmpty(ClipList))
 			WriteShape(fwt, &ClipList);
 		/* MRC: it shouldn't be necessary to clear the source list,
 		 * because the above call to ClipShape empties it.
 		 * But it doesn't hurt anything...
 		*/
-		ClearList(&SourceList);
+		PtListClear(&SourceList);
 	}
 	fclose(fwt);
 	fclose(frd);

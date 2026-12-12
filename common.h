@@ -1,6 +1,7 @@
 /* THIS IS THE FILE 'COMMON.H'
  * IT CONTAINS THE VARIABLE DECLARATIONS WHICH ARE COMMON TO MOST OF THE
  * G.O.M.S. PROGRAMS
+ * This file declares and allocates the global vars.
  */
 
 #define PI M_PI

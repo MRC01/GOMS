@@ -1,6 +1,7 @@
 /* THIS IS THE FILE 'EXTERNAL.H'
  * IT CONTAINS THE VARIABLE DECLARATIONS WHICH ARE COMMON TO MOST OF THE
  * G.O.M.S. PROGRAMS
+ * This file declares but does not allocate the global vars.
  */
 
 #define PI M_PI
@@ -13,8 +14,7 @@ typedef
 typedef
 	double Vector[4];
 
-extern
-	enum transform { xt,yt,zt,xs,ys,zs,us,xd,yd,zd,xr,yr,zr };
+enum transform { xt,yt,zt,xs,ys,zs,us,xd,yd,zd,xr,yr,zr };
 
 extern
 	char *Tlist[];

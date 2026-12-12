@@ -1,6 +1,9 @@
 /* THIS IS THE FILE 'PTLIST.C'
  * IT IS THE MODULE THAT IMPLEMENTS
  * A FIFO LIST OF VECTORS
+ *
+ * All operations run in constant time, except for ClearList,
+ * which frees the entire list.
  */
 
 #include <stdio.h>
@@ -10,8 +13,8 @@
 #include "ptlist.h"
 
 
-void PrintList(Ptlist l) {
-	Ptnode	n;
+void PtListPrint(PtList l) {
+	PtNode	n;
 	int		i = 0;
 	printf("PointList");
 	if(l != NULL) {
@@ -28,13 +31,22 @@ void PrintList(Ptlist l) {
 }
 
 
-void AddPoint(Ptlist *list, Vector v) {
-	Ptnode	new;
+PtNode PtListItr(PtList list) {
+	PtNode	rc = NULL;
+	if(list != NULL) {
+		rc = list->head;
+	}
+	return rc;
+}
 
-	new = (Ptnode)malloc(sizeof(struct Lstnode));
+
+void PtListAdd(PtList *list, Vector v) {
+	PtNode	new;
+
+	new = (PtNode)malloc(sizeof(struct PtLstNode));
 	if ((*list) == NULL) {
 		// The list is empty; create and initialize it
-		*list = (Ptlist)malloc(sizeof(struct Lst));
+		*list = (PtList)malloc(sizeof(struct PtLstMain));
 		(*list)->head = (*list)->tail = new;
 	}
 	else {
@@ -49,8 +61,8 @@ void AddPoint(Ptlist *list, Vector v) {
 }
 
 
-void GetPoint(Ptlist *list, Vector v) {
-	Ptnode	this;
+void PtListGet(PtList *list, Vector v) {
+	PtNode	this;
 
 	if ((*list) != NULL) {
 		this = (*list)->head;
@@ -69,7 +81,7 @@ void GetPoint(Ptlist *list, Vector v) {
 }
 
 
-void PeekLst(Ptlist list, Vector v) {
+void PtListPeek(PtList list, Vector v) {
 	if(list != NULL) {
 		if(list->head != NULL) {
 			v[0] = list->head->v[0];
@@ -80,8 +92,8 @@ void PeekLst(Ptlist list, Vector v) {
 }
 
 
-void ClearList(Ptlist *list) {
-	Ptnode	n1,n2;
+void PtListClear(PtList *list) {
+	PtNode	n1,n2;
 
 	if((*list) != NULL) {
 		n1 = (*list)->head;
@@ -96,7 +108,7 @@ void ClearList(Ptlist *list) {
 }
 
 
-int ListEmpty(Ptlist list) {
+int PtListIsEmpty(PtList list) {
 	if(list == NULL)
 		return 1;
 	if(list->head == NULL)

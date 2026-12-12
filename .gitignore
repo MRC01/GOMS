@@ -37,19 +37,19 @@
 *.hex
 # project target binaries
 ./bin/*
-assemble
-cama_tfm
-clip
-create
-polygon
-purge
-remhid
-sweep
-tranform
-view
-view_dyn
-view_tfm
-vol_rev
+assemble/assemble
+cama_tfm/cama_tfm
+clip/clip
+create/create
+polygon/polygon
+purge/purge
+remhid/remhid
+sweep/sweep
+tranform/tranform
+view/view
+view_dyn/view_dyn
+view_tfm/view_tfm
+vol_rev/vol_rev
 
 # Debug files
 *.dSYM/
