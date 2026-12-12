@@ -37,6 +37,7 @@
 *.hex
 # project target binaries
 ./bin/*
+assemble
 cama_tfm
 clip
 create
