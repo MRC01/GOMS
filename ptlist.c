@@ -10,60 +10,78 @@
 
 
 void AddPoint(Ptlist *list, Vector v) {
-	Ptlist		this, new;
+	Ptnode	new;
 
-	new = (Ptlist)malloc(sizeof(struct Lstnode));
-	if (*list == NULL)
-		*list = this = new;
-	else {
-		this = *list;
-		while (this->next != NULL)
-			this = this->next;
-		this->next = new;
-		this = new;
+	new = (Ptnode)malloc(sizeof(struct Lstnode));
+	if ((*list) == NULL) {
+		// The list is empty; create and initialize it
+		*list = (Ptlist)malloc(sizeof(struct Lst));
+		(*list)->head = (*list)->tail = new;
 	}
-	this->v[0] = v[0];
-	this->v[1] = v[1];
-	this->v[2] = v[2];
-	this->next = NULL;
+	else {
+		// Add to the end of the list
+		(*list)->tail->next = new;
+		(*list)->tail = new;
+	}
+	new->v[0] = v[0];
+	new->v[1] = v[1];
+	new->v[2] = v[2];
+	new->next = NULL;
 }
 
 
 void GetPoint(Ptlist *list, Vector v) {
-	Ptlist	this;
+	Ptnode	this;
 
-	if (*list != NULL) {
-		v[0] = (*list)->v[0];
-		v[1] = (*list)->v[1];
-		v[2] = (*list)->v[2];
-		this = *list;
-		*list = (*list)->next;
-		free(this);
+	if ((*list) != NULL) {
+		this = (*list)->head;
+		if(this != NULL) {
+			v[0] = this->v[0];
+			v[1] = this->v[1];
+			v[2] = this->v[2];
+			(*list)->head = this->next;
+			free(this);
+			if((*list)->head == NULL) {
+				// We removed the last item in the list
+				free(*list);
+				*list = NULL;
+			}
+		}
 	}
 }
 
 
 void PeekLst(Ptlist list, Vector v) {
-	if (list != NULL) {
-		v[0] = (list)->v[0];
-		v[1] = (list)->v[1];
-		v[2] = (list)->v[2];
+	if(list != NULL) {
+		if(list->head != NULL) {
+			v[0] = list->head->v[0];
+			v[1] = list->head->v[1];
+			v[2] = list->head->v[2];
+		}
 	}
 }
 
 
 void ClearList(Ptlist *list) {
-	Ptlist	this;
+	Ptnode	n1,n2;
 
-	while (*list != NULL) {
-		this = *list;
-		*list = (*list)->next;
-		free(this);
+	if((*list) != NULL) {
+		n1 = (*list)->head;
+		while(n1 != NULL) {
+			n2 = n1->next;
+			free(n1);
+			n1 = n2;
+		}
+		free(*list);
+		(*list) = NULL;
 	}
 }
 
 
 int ListEmpty(Ptlist list) {
-	return list == NULL;
+	if(list == NULL) {
+		if(list->head == NULL)
+			return 0;
+	}
+	return 1;
 }
-

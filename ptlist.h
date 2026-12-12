@@ -11,14 +11,17 @@ struct Lstnode {
 	Vector v;
 	struct Lstnode *next;
 };
+typedef struct Lstnode *Ptnode;
 
 typedef
-	struct Lstnode *Ptlist;
+	struct Lst {
+		Ptnode	head;
+		Ptnode	tail;
+	} *Ptlist;
 
 void	AddPoint(Ptlist *, Vector),
-	GetPoint(Ptlist *, Vector),
-	PeekLst(Ptlist, Vector),
-	ClearList(Ptlist *);
+		GetPoint(Ptlist *, Vector),
+		PeekLst(Ptlist, Vector),
+		ClearList(Ptlist *);
 
-int	ListEmpty(Ptlist);
-
+int		ListEmpty(Ptlist);

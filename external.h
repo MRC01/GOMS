@@ -18,4 +18,3 @@ extern
 
 extern
 	char *Tlist[];
-
