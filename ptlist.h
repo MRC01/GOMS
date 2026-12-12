@@ -22,6 +22,7 @@ typedef
 void	AddPoint(Ptlist *, Vector),
 		GetPoint(Ptlist *, Vector),
 		PeekLst(Ptlist, Vector),
-		ClearList(Ptlist *);
+		ClearList(Ptlist *),
+		PrintList(Ptlist);
 
 int		ListEmpty(Ptlist);

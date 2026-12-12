@@ -66,6 +66,8 @@ void ClipShape(Ptlist *Inlist, Ptlist *Outlist) {
 }
 
 
+/* READ A SINGLE POLYGON INTO A POINT LIST
+*/
 void ReadShape(FILE *fptr, Ptlist *list) {
 	Vector	p;
 	long int LastPos;
@@ -135,6 +137,10 @@ void main(int argc, char *argv[]) {
 		ClipShape(&SourceList, &ClipList);
 		if (!ListEmpty(ClipList))
 			WriteShape(fwt, &ClipList);
+		/* MRC: it shouldn't be necessary to clear the source list,
+		 * because the above call to ClipShape empties it.
+		 * But it doesn't hurt anything...
+		*/
 		ClearList(&SourceList);
 	}
 	fclose(fwt);

@@ -3,10 +3,29 @@
  * A FIFO LIST OF VECTORS
  */
 
+#include <stdio.h>
 #include <stdlib.h>
 
 #include "external.h"
 #include "ptlist.h"
+
+
+void PrintList(Ptlist l) {
+	Ptnode	n;
+	int		i = 0;
+	printf("PointList");
+	if(l != NULL) {
+		n = l->head;
+		while(n != NULL) {
+			printf("\nP %d: %6.2f\t%5.2f\t%5.2f\t%5.2f", ++i, n->v[0], n->v[1], n->v[2], n->v[3]);
+			n = n->next;
+		}
+	}
+	if(i == 0)
+		printf(" EMPTY\n");
+	else
+		printf("\n");
+}
 
 
 void AddPoint(Ptlist *list, Vector v) {
@@ -41,11 +60,10 @@ void GetPoint(Ptlist *list, Vector v) {
 			v[2] = this->v[2];
 			(*list)->head = this->next;
 			free(this);
-			if((*list)->head == NULL) {
-				// We removed the last item in the list
-				free(*list);
-				*list = NULL;
-			}
+		}
+		if((*list)->head == NULL) {
+			free(*list);
+			*list = NULL;
 		}
 	}
 }
@@ -79,9 +97,9 @@ void ClearList(Ptlist *list) {
 
 
 int ListEmpty(Ptlist list) {
-	if(list == NULL) {
-		if(list->head == NULL)
-			return 0;
-	}
-	return 1;
+	if(list == NULL)
+		return 1;
+	if(list->head == NULL)
+		return 1;
+	return 0;
 }
