@@ -35,6 +35,20 @@
 *.i*86
 *.x86_64
 *.hex
+# project target binaries
+./bin/*
+cama_tfm
+clip
+create
+polygon
+purge
+remhid
+sweep
+tranform
+view
+view_dyn
+view_tfm
+vol_rev
 
 # Debug files
 *.dSYM/
