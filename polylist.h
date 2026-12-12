@@ -31,6 +31,8 @@ void	PolyListAdd(PolyList *, Polygon),
 		PolyListClear(PolyList *),
 		PolyListPrint(PolyList);
 
-PolyNode PolyListIterator(PolyList);
+PolyList PolyListReadFile(char *fName);
+
+PolyNode PolyListItr(PolyList);
 
 int		PolyListIsEmpty(PolyList);

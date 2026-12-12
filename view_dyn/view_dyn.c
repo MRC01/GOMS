@@ -15,11 +15,9 @@
 
 #include "../common.h"
 #include "../matrxfns.h"
+#include "../polylist.h"
 #include "../graphics.h"
 
-#define FILEDRAW "temp.txt"
-
-FILE		*frd,*fwt,*fDraw;
 int 		FirstTime=1,
 			ch,
 			Sxsize, Sysize, error;
@@ -30,7 +28,8 @@ double		theta,phi,cpos[4],catt[4],DirView[4],v[4],vnew[4],
 Matrix		m[6];
 char		word[WORDLENGTH+1],s[81],
 			c,d;
-GrWin	   gr = { .win = NULL, .ren = NULL };
+PolyList	pollSrc, pollView;
+GrWin		gr = { .win = NULL, .ren = NULL };
 
 /*
  * BUILD CAMERA TRANSFORMATION MATRIX
@@ -81,26 +80,33 @@ void build_view_matrix() {
 }
 
 /*
- * APPLY CAMERA TRANSFORMATION MATRIX TO ALL THE POLYGONS IN THE PICTURE FILE
- * FROM ORIGINAL FILE (READY ONLY)
- * TO TEMP.TXT (OVERWRITTEN)
+ * APPLY CAMERA TRANSFORMATION MATRIX TO ALL THE POLYGONS IN THE PICTURE
+ * READS FROM pollSrc, WIPES & REPLACES pollTgt
 */
 void apply_view_matrix() {
-	while ( fscanf(frd, "%s", word) != EOF)
-		if (strcmp(word,"POLYGON")==0) {
-			if (!FirstTime) fputs("\n",fwt);
-			else FirstTime = 0;
-			fprintf(fwt,"%s ",word);
+	PolyNode	polNode;
+	Polygon		polSrc, polTgt;
+	PtNode		vec;
+	Vector		vSrc, vTgt;
+
+	PolyListClear(&pollView);
+	polNode = PolyListItr(pollSrc);
+	while(polNode != NULL) {
+		polSrc = polNode->p;
+		if(polSrc != NULL) {
+			polTgt = NULL;
+			vec = PtListItr(polSrc);
+			while(vec != NULL) {
+				Vect_Assign(vSrc, vec->v);
+				vSrc[3] = 1.0;
+				Vect_Matr(vSrc, m[5], vTgt);
+				PtListAdd(&polTgt, vTgt);
+				vec = vec->next;
+			}
+			PolyListAdd(&pollView, polTgt);
 		}
-		else {
-			v[0] = atof(word);
-			fscanf(frd,"%lf %lf",v+1,v+2);
-			v[3] = 1;
-			Vect_Matr(v,m[5],vnew);
-			fprintf(fwt,"%lf %lf %lf ",vnew[0],vnew[1],vnew[2]);
-		}
-	fputs("\n",fwt);
-	fflush(fwt);
+		polNode = polNode->next;
+	}
 }
 
 /* CONVERTS WORLD COORDINATES TO SCREEN COORDINATES
@@ -118,37 +124,48 @@ void DrawLine(GrWin *gr, double wp1[], double wp2[]) {
 }
 
 /*
- * DRAW THE GIVEN FILE, USING THE ALREADY-DEFINED VIEW XFORM
+ * DRAW THE GIVEN PolyList, USING THE ALREADY-DEFINED VIEW XFORM
 */
-void draw(GrWin *g, FILE *frd)
+void draw(GrWin *g)
 {
-	int		FirstTime=1;
-	double	Wvold[3], Wfv[3], Wv[3];
-	char	i, word[WORDLENGTH+1];
+	PolyNode	polNode;
+	Polygon		pol;
+	PtNode		vec;
+	Vector		Wvold, Wfv, Wv;
 
 	gr_clear(g);
-	while (fscanf(frd,"%s",word) != EOF)
-		if (strcmp(word,"POLYGON") == 0)
-		{
-			if (!FirstTime)
-			{
-				DrawLine(g, Wvold, Wfv);
+	// Iterate through the transformed (view) polygons
+	polNode = PolyListItr(pollView);
+	while(polNode != NULL) {
+		pol = polNode->p;
+		if(pol != NULL) {
+			// Iterate through the points/vectors in this polygon
+			vec = PtListItr(pol);
+			// remember the first point/vector
+			if(vec != NULL) {
+				Vect_Assign(Wfv, vec->v);
+				Vect_Assign(Wvold, vec->v);
+				//for(c = 0; c < 3; c++)
+				//	Wfv[c] = Wvold[c] = vec->v[c];
+				vec = vec->next;
 			}
-			else
-				FirstTime = 0;
-			fscanf(frd,"%lf %lf %lf",Wfv,Wfv+1,Wfv+2);
-			for (i=0; i<3; i++) Wvold[i]=Wfv[i];
+			while(vec != NULL) {
+				Vect_Assign(Wv, vec->v);
+				//for(c = 0; c < 3; c++)
+				//	Wv[c] = vec->v[c];
+				DrawLine(g, Wvold, Wv);
+				Vect_Assign(Wvold, Wv);
+				//for(c = 0; c < 3; c++)
+				//	Wvold[c] = Wv[c];
+				vec = vec->next;
+			}
+			DrawLine(g, Wvold, Wfv);
 		}
-		else
-		{
-			Wv[0]=atof(word);
-			fscanf(frd,"%lf %lf",Wv+1,Wv+2);
-			DrawLine(g, Wvold, Wv);
-			for (i=0; i<3; i++) Wvold[i]=Wv[i];
-		}
-	DrawLine(g, Wvold, Wfv);
+		polNode = polNode->next;
+	}
 	gr_show(g);
 }
+
 
 void main(int argc, char *argv[]) {
 	if (argc==1) {
@@ -165,12 +182,12 @@ void main(int argc, char *argv[]) {
 		puts("Incorrect # of arguments.");
 		exit(1);
 	}
-	if ( (frd=fopen(argv[1],"r")) == NULL ) {
+	if((pollSrc = PolyListReadFile(argv[1])) == NULL) {
 		printf("Can't read file %s\n",argv[1]);
 		exit(1);
 	}
-	if ( (fwt=fopen(FILEDRAW,"w")) == NULL ) {
-		puts("Can't overwrite/create file 'temp.txt'");
+	if((pollView = PolyListReadFile(argv[1])) == NULL) {
+		printf("Can't read file %s\n",argv[1]);
 		exit(1);
 	}
 
@@ -208,9 +225,7 @@ void main(int argc, char *argv[]) {
 		build_view_matrix();
 		apply_view_matrix();
 
-		fDraw = fopen(FILEDRAW, "r");
-		draw(&gr, fDraw);
-		fclose(fDraw);
+		draw(&gr);
 
 		ch = toupper(getchar());
 		switch(ch)
@@ -241,12 +256,8 @@ void main(int argc, char *argv[]) {
 			fov -= fovInc;
 			break;
 		}
-		rewind(frd);
-		rewind(fwt);
 	}
 	// restore input buffering
 	system("/bin/stty cooked echo");
 	gr_close(&gr);
-	fclose(frd);
-	fclose(fwt);
 }

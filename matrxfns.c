@@ -19,6 +19,14 @@ void Matr_Zero(Matrix m)
 			m[c][d] = 0;
 }
 
+
+void Vect_Assign(Vector vTgt, Vector vSrc) {
+	register char c;
+	for(c = 0; c < 4; c++)
+		vTgt[c] = vSrc[c];
+}
+
+
 /* MULTIPLIES TWO MATRICES m1 & m2
  * PUTS THE PRODUCT MATRIX product IN THE PARAMETER
  * INTERNAL MATRIX VARIABLE ALLOWS THE FUNCTION TO BE CALLED THUS:

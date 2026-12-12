@@ -12,6 +12,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "external.h"
 #include "polylist.h"
@@ -25,6 +26,7 @@ void PolyListPrint(PolyList l) {
 	if(l != NULL) {
 		n = l->head;
 		while(n != NULL) {
+			++i;
 			PtListPrint(n->p);
 			n = n->next;
 		}
@@ -33,6 +35,48 @@ void PolyListPrint(PolyList l) {
 		printf(" EMPTY\n");
 	else
 		printf("\n");
+}
+
+
+/* Read the given file of polygons,
+ * create and return a list containing the entire file contents.
+*/
+PolyList PolyListReadFile(char *fName) {
+	FILE		*frd;
+	PolyList	rc = NULL;
+	Polygon		pol = NULL;
+	Vector		v;
+	char		word[WORDLENGTH + 1];
+	int			firstTime = 1;
+
+	if((frd=fopen(fName,"r")) == NULL) {
+		fprintf(stderr, "Can't read file %s\n",fName);
+		return NULL;
+	}
+	while(fscanf(frd, "%s", word) != EOF) {
+		if(strcmp(word,"POLYGON") == 0) {
+			if(firstTime)
+				firstTime = 0;
+			else {
+				PolyListAdd(&rc, pol);
+				/* After adding the polygon to the list,
+				 * don't clear it, because it's added by reference.
+				*/
+				pol = NULL;
+			}
+		}
+		else {
+			v[0] = atof(word);
+			fscanf(frd,"%lf %lf",v+1,v+2);
+			v[3] = 1;
+			PtListAdd(&pol, v);
+		}
+	}
+	fclose(frd);
+	// Reached end of file; add the last polygon (if there is one).
+	if(pol != NULL)
+		PolyListAdd(&rc, pol);
+	return rc;
 }
 
 

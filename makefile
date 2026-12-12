@@ -8,7 +8,7 @@ include etc.mk
 
 # UPDATE LINK MODULES, THEN EXECUTABLE PROGRAMS
 
-modules: matrxfns.o ptstack.o ptlist.o edgelist.o graphics.o targets
+modules: matrxfns.o ptstack.o ptlist.o polylist.o edgelist.o graphics.o targets
 
 matrxfns.o: matrxfns.c external.h
 	$(CC) matrxfns.c
@@ -18,6 +18,9 @@ ptstack.o: ptstack.c external.h ptstack.h
 
 ptlist.o: ptlist.c external.h ptlist.h
 	$(CC) ptlist.c
+
+polylist.o: polylist.c polylist.h ptlist.h external.h
+	$(CC) polylist.c
 
 edgelist.o: edgelist.c edgelist.h
 	$(CC) edgelist.c
