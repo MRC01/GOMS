@@ -23,9 +23,9 @@
 #define WtoSx(x)	(((x) + ASPECT_RATIO) * W_Sxrat)
 #define WtoSy(y)	((1 - (y)) * W_Syrat)
 
-int	x, y,
-	sXmax, sYmax,
-	sXhalf, sYhalf;
+int		x, y,
+		sXmax, sYmax,
+		sXhalf, sYhalf;
 double	S_Wxrat, S_Wyrat,
 		W_Sxrat, W_Syrat;
 FILE	*v_file;
@@ -36,6 +36,22 @@ void	flush_pol(e_lst *, long, Vector, unsigned char),
 		build_S(e_lst *);
 unsigned char
 	chk_seg(Vector, Vector, Vector, Vector, Vector, unsigned char);
+
+
+void SetWorldScreenRatios() {
+	int		*scrSiz;
+
+	scrSiz = gr_get_size();
+	sXmax = scrSiz[0];
+	sYmax = scrSiz[1];
+	sXhalf = sXmax / 2;
+	sYhalf = sYmax / 2;
+	S_Wyrat = 2.0 / sYmax;
+	W_Syrat = sYmax / 2.0;
+	S_Wxrat = ASPECT_RATIO / sXhalf;
+	W_Sxrat = sXhalf / ASPECT_RATIO;
+}
+
 
 /*
  * ALGORITHM VARIABLES:
@@ -58,7 +74,7 @@ unsigned char
 void main (int argc, char *argv[]) {
 	e_lst	a = NULL, s = NULL, p = NULL;
 	long	currID, newID;
-	int	oldx = 0;
+	int		oldx;
 
 	if (argc != 2) {
 		fputs("Use: remhid VIEW_FILE\n", stderr);
@@ -71,17 +87,18 @@ void main (int argc, char *argv[]) {
 	}
 	gr_init(&gr);
 	gr_clear(&gr);
-	/* TODO:MRC: convert the coordinates to screen,
-	 *	to process the picture one scan line at a time.
+	/* Set the ratios after initializing the screen,
+	 * because we have to know the screen size & aspect ratio.
 	*/
+	SetWorldScreenRatios();
 	for (y = 0; y < sYmax; y++) {
 		build_S(&s);
 		if (s != NULL) {
+			oldx = 0;
 			currID = -1;
 			for (x = 0; x < sXmax; x++) {
 				while ((p = e_lst_next(s)) != NULL)
-					if (!e_lst_chk(a, p->id) &&
-							x >= WtoSx(p->x1))
+					if (!e_lst_chk(a, p->id) && x >= WtoSx(p->x1))
 						e_lst_add(&a, p);
 				while ((p = e_lst_next(a)) != NULL)
 					if (x >= WtoSx(p->x2)) {
@@ -90,7 +107,6 @@ void main (int argc, char *argv[]) {
 					}
 				if ((newID = find_closest(a)) != currID) {
 					if (currID != -1 && x > oldx) {
-						puts("line...");
 						gr_line(&gr, oldx, y, x - 1, y);
 					}
 					if (newID != -1)
@@ -123,9 +139,9 @@ void main (int argc, char *argv[]) {
 */
 void build_S(e_lst *s) {
 	static Vector	v = {0, 1, 0},
-			p = {0, 0, 0};
+					p = {0, 0, 0};
 	Vector	FirstV,
-		t1, t2, w, i;
+			t1, t2, w, i;
 	unsigned char
 		num_int,
 		c,

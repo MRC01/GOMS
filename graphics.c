@@ -5,15 +5,24 @@
 
 #define	WIN_TITLE = "GOMS"
 
+int		scr_siz[] = {GR_WIDTH, GR_HEIGHT};
+
 bool gr_init(GrWin *g)
 {
 	return gr_init_size(g, GR_WIDTH, GR_HEIGHT);
+}
+
+int	*gr_get_size() {
+	return scr_siz;
 }
 
 bool gr_init_size(GrWin *g, int lenx, int leny)
 {
 	SDL_Window		*win;
 	SDL_Renderer	*ren;
+
+	scr_siz[0] = lenx;
+	scr_siz[1] = leny;
 
 	if(SDL_Init(SDL_INIT_VIDEO))
 	{
