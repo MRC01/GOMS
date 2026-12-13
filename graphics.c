@@ -56,6 +56,10 @@ void gr_show(GrWin *g)
 	SDL_RenderPresent(g->ren);
 }
 
+void gr_setColor(GrWin *g, int c[]) {
+	SDL_SetRenderDrawColor(g->ren, c[0], c[1], c[2], SDL_ALPHA_OPAQUE);
+}
+
 int gr_line(GrWin *g, double x1, double y1, double x2, double y2)
 {
 	return SDL_RenderDrawLineF(g->ren, x1, y1, x2, y2);

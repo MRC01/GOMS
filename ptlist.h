@@ -11,7 +11,7 @@
  */
 
 struct PtLstNode {
-	Vector v;
+	Vector	v;
 	struct PtLstNode *next;
 };
 typedef struct PtLstNode *PtNode;
@@ -20,6 +20,7 @@ typedef
 	struct PtLstMain {
 		PtNode	head;
 		PtNode	tail;
+		int		color[3];
 	} *PtList;
 
 typedef PtList Polygon;
@@ -27,6 +28,7 @@ typedef PtList Polygon;
 void	PtListAdd(PtList *, Vector),
 		PtListGet(PtList *, Vector),
 		PtListPeek(PtList, Vector),
+		PtListSetColor(PtList, int[]),
 		PtListClear(PtList *),
 		PtListPrint(PtList);
 

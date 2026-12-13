@@ -18,23 +18,23 @@
 #include "../polylist.h"
 #include "../graphics.h"
 
-int 		FirstTime=1,
-			ch,
+int 		ch,
 			Sxsize, Sysize, error;
-double		theta,phi,cpos[4],catt[4],DirView[4],v[4],vnew[4],
-			fov,npd,fpd,
+Vector		cpos[4],catt[4],v[4],vnew[4];
+double		fov,npd,fpd,
 			xInc,yInc,zInc,fovInc,
 			sx, sy, xe, ye, W_Sxrat, W_Syrat;
-Matrix		m[6];
-char		word[WORDLENGTH+1],s[81],
-			c,d;
+char		c,d;
 PolyList	pollSrc, pollView;
 GrWin		gr = { .win = NULL, .ren = NULL };
 
 /*
  * BUILD CAMERA TRANSFORMATION MATRIX
 */
-void build_view_matrix() {
+void build_view_matrix(Matrix viewTForm, Vector cpos, Vector catt, double fov, double npd, double fpd) {
+	double	theta, phi, DirView[4];
+	Matrix	m[6];
+
 	for(c = 0; c < 3; c++)
 		DirView[c] = catt[c] - cpos[c];
 
@@ -77,13 +77,15 @@ void build_view_matrix() {
 
 	for (c=0; c<5; c++)
 		Matr_Mult(m[c],m[c+1],m[c+1]);
+	// copy results to the view transform matrix
+	memcpy(viewTForm, m[5], 16*sizeof(double));
 }
 
 /*
  * APPLY CAMERA TRANSFORMATION MATRIX TO ALL THE POLYGONS IN THE PICTURE
  * READS FROM pollSrc, WIPES & REPLACES pollTgt
 */
-void apply_view_matrix() {
+void apply_view_matrix(Matrix viewTform) {
 	PolyNode	polNode;
 	Polygon		polSrc, polTgt;
 	PtNode		vec;
@@ -99,27 +101,40 @@ void apply_view_matrix() {
 			while(vec != NULL) {
 				Vect_Assign(vSrc, vec->v);
 				vSrc[3] = 1.0;
-				Vect_Matr(vSrc, m[5], vTgt);
+				Vect_Matr(vSrc, viewTform, vTgt);
 				PtListAdd(&polTgt, vTgt);
 				vec = vec->next;
 			}
+			PtListSetColor(polTgt, polSrc->color);
 			PolyListAdd(&pollView, polTgt);
 		}
 		polNode = polNode->next;
 	}
 }
 
+/* Create a polygon consisting of the line defined by points a1 & a2.
+ * Add it to the given PolyList.
+*/
+void AddAxisLine(PolyList pl, Vector a1, Vector a2, int c[]) {
+	Polygon	p = NULL;
+
+	PtListAdd(&p, a1);
+	PtListAdd(&p, a2);
+	PtListSetColor(p, c);
+	PolyListAdd(&pl, p);
+}
+
 /* CONVERTS WORLD COORDINATES TO SCREEN COORDINATES
  * INVERTS THE Y-COORDINATE
 */
-void DrawLine(GrWin *gr, double wp1[], double wp2[]) {
+void DrawLine(GrWin *gr, double wp1[], double wp2[], int c[]) {
 	double sp1[2], sp2[2];
 
 	sp1[0] = (wp1[0]-sx) * W_Sxrat;
 	sp2[0] = (wp2[0]-sx) * W_Sxrat;
 	sp1[1] = (sy-wp1[1]) * W_Syrat + Sysize;
 	sp2[1] = (sy-wp2[1]) * W_Syrat + Sysize;
-
+	gr_setColor(gr, c);
 	gr_line(gr, sp1[0], sp1[1], sp2[0], sp2[1]);
 }
 
@@ -132,6 +147,7 @@ void draw(GrWin *g)
 	Polygon		pol;
 	PtNode		vec;
 	Vector		Wvold, Wfv, Wv;
+	int			*c;
 
 	gr_clear(g);
 	// Iterate through the transformed (view) polygons
@@ -139,27 +155,22 @@ void draw(GrWin *g)
 	while(polNode != NULL) {
 		pol = polNode->p;
 		if(pol != NULL) {
+			c = pol->color;
 			// Iterate through the points/vectors in this polygon
 			vec = PtListItr(pol);
 			// remember the first point/vector
 			if(vec != NULL) {
 				Vect_Assign(Wfv, vec->v);
 				Vect_Assign(Wvold, vec->v);
-				//for(c = 0; c < 3; c++)
-				//	Wfv[c] = Wvold[c] = vec->v[c];
 				vec = vec->next;
 			}
 			while(vec != NULL) {
 				Vect_Assign(Wv, vec->v);
-				//for(c = 0; c < 3; c++)
-				//	Wv[c] = vec->v[c];
-				DrawLine(g, Wvold, Wv);
+				DrawLine(g, Wvold, Wv, c);
 				Vect_Assign(Wvold, Wv);
-				//for(c = 0; c < 3; c++)
-				//	Wvold[c] = Wv[c];
 				vec = vec->next;
 			}
-			DrawLine(g, Wvold, Wfv);
+			DrawLine(g, Wvold, Wfv, c);
 		}
 		polNode = polNode->next;
 	}
@@ -168,6 +179,19 @@ void draw(GrWin *g)
 
 
 void main(int argc, char *argv[]) {
+	Vector	cpos,catt,
+			xAxis1 = {-10.0, 0.0, 0.0, 1.0},
+			xAxis2 = {10.0, 0.0, 0.0, 1.0},
+			yAxis1 = {0.0, -10.0, 0.0, 1.0},
+			yAxis2 = {0.0, 10.0, 0.0, 1.0},
+			zAxis1 = {0.0, 0.0, -10.0, 1.0},
+			zAxis2 = {0.0, 0.0, 10.0, 1.0};
+	double	fov,npd,fpd;
+	Matrix	viewTForm;
+	int		cRed[3] = {128, 64, 64},
+			cBlue[3] = {64, 64, 128},
+			cGreen[3] = {64, 128, 64};
+
 	if (argc==1) {
 		puts("VIEW_DYN filename {camera center field near far}");
 		puts("\tfilename is the name of the file to be transformed");
@@ -186,10 +210,11 @@ void main(int argc, char *argv[]) {
 		printf("Can't read file %s\n",argv[1]);
 		exit(1);
 	}
-	if((pollView = PolyListReadFile(argv[1])) == NULL) {
-		printf("Can't read file %s\n",argv[1]);
-		exit(1);
-	}
+
+	// Add X, Y, Z axes to the drawing
+	AddAxisLine(pollSrc, xAxis1, xAxis2, cRed);
+	AddAxisLine(pollSrc, yAxis1, yAxis2, cGreen);
+	AddAxisLine(pollSrc, zAxis1, zAxis2, cBlue);
 
 	for (c=0; c<3; c++) {
 		cpos[c] = atof(argv[c+2]);
@@ -220,34 +245,51 @@ void main(int argc, char *argv[]) {
 	// turn off input buffering
 	system("/bin/stty raw -echo");
 	// Re-compute & re-draw the view based on user input
-	while( ch != 'Q' )
+	while( toupper(ch) != 'Q' )
 	{
-		build_view_matrix();
-		apply_view_matrix();
+		build_view_matrix(viewTForm, cpos, catt, fov, npd, fpd);
+		apply_view_matrix(viewTForm);
 
 		draw(&gr);
 
-		ch = toupper(getchar());
+		ch = getchar();
 		switch(ch)
 		{
-		case 'Q': break;
-		case 'H':
+		case 'h':
 			cpos[0] -= xInc;
 			break;
-		case 'L':
+		case 'H':
+			cpos[0] -= xInc*10.0;
+			break;
+		case 'l':
 			cpos[0] += xInc;
 			break;
-		case 'J':
+		case 'L':
+			cpos[0] += xInc*10.0;
+			break;
+		case 'j':
 			cpos[1] -= yInc;
 			break;
-		case 'K':
+		case 'J':
+			cpos[1] -= yInc*10.0;
+			break;
+		case 'k':
 			cpos[1] += yInc;
 			break;
-		case 'U':
+		case 'K':
+			cpos[1] += yInc*10.0;
+			break;
+		case 'u':
 			cpos[2] += zInc;
 			break;
-		case 'M':
+		case 'U':
+			cpos[2] += zInc*10.0;
+			break;
+		case 'm':
 			cpos[2] -= zInc;
+			break;
+		case 'M':
+			cpos[2] -= zInc*10.0;
 			break;
 		case 'W':
 			fov += fovInc;

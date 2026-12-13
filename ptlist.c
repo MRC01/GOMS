@@ -48,6 +48,7 @@ void PtListAdd(PtList *list, Vector v) {
 		// The list is empty; create and initialize it
 		*list = (PtList)malloc(sizeof(struct PtLstMain));
 		(*list)->head = (*list)->tail = new;
+		PtListSetColor((*list), NULL);
 	}
 	else {
 		// Add to the end of the list
@@ -58,6 +59,23 @@ void PtListAdd(PtList *list, Vector v) {
 	new->v[1] = v[1];
 	new->v[2] = v[2];
 	new->next = NULL;
+}
+
+
+void PtListSetColor(PtList list, int c[]) {
+	int	r,g,b;
+	if(c == NULL) {
+		// Use the default color, light grey
+		r = g = b = 200;
+	}
+	else {
+		r = c[0];
+		g = c[1];
+		b = c[2];
+	}
+	list->color[0] = r;
+	list->color[1] = g;
+	list->color[2] = b;
 }
 
 

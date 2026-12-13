@@ -21,9 +21,7 @@ void Matr_Zero(Matrix m)
 
 
 void Vect_Assign(Vector vTgt, Vector vSrc) {
-	register char c;
-	for(c = 0; c < 4; c++)
-		vTgt[c] = vSrc[c];
+	memcpy(vTgt, vSrc, 4*sizeof(double));
 }
 
 
