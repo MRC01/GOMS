@@ -70,6 +70,10 @@ void main (int argc, char *argv[]) {
 		exit(2);
 	}
 	gr_init(&gr);
+	gr_clear(&gr);
+	/* TODO:MRC: convert the coordinates to screen,
+	 *	to process the picture one scan line at a time.
+	*/
 	for (y = 0; y < sYmax; y++) {
 		build_S(&s);
 		if (s != NULL) {
@@ -85,8 +89,10 @@ void main (int argc, char *argv[]) {
 						e_lst_del(&s, p->id);
 					}
 				if ((newID = find_closest(a)) != currID) {
-					if (currID != -1 && x > oldx)
+					if (currID != -1 && x > oldx) {
+						puts("line...");
 						gr_line(&gr, oldx, y, x - 1, y);
+					}
 					if (newID != -1)
 						oldx = x + 1;
 					currID = newID;

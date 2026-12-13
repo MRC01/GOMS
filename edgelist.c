@@ -8,6 +8,15 @@
 
 #include "edgelist.h"
 
+void e_lst_print(e_lst list) {
+	e_lst	n;
+	puts("Edge List: ");
+	while(list != NULL) {
+		printf("%l\t", list->id);
+		list = list->next;
+	}
+}
+
 int e_lst_add(e_lst *list, e_lst node) {
 	e_lst	n;
 

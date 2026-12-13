@@ -22,5 +22,8 @@ int	e_lst_add(e_lst *, e_lst),
 	e_lst_del(e_lst *, long),
 	e_lst_emp(e_lst),
 	e_lst_chk(e_lst, long);
-void	e_lst_fre(e_lst *);
+
+void	e_lst_fre(e_lst *),
+		e_lst_print(e_lst);
+
 e_lst	e_lst_next(e_lst);
