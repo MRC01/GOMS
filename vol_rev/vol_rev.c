@@ -78,18 +78,15 @@ void AddPol (Vector p1, Vector p2, Vector p3, Vector p4) {
  * Empties list1 but only iterates through list2
 */
 void dochunk(PtList *list1, PtList list2) {
-	Vector	p1, p2, q1, q2, Ptemp, Qtemp;
+	Vector	p1, p2, q1, q2, Pone, Qone;
 	PtNode	l2itr;
-	register char	c;
 
 	PtListGet(list1, p1);
 	l2itr = PtListItr(list2);
 	Vect_Assign(q1, l2itr->v);
 	l2itr = l2itr->next;
-	for (c=0; c<3; c++) {
-		Ptemp[c] = p1[c];
-		Qtemp[c] = q1[c];
-	}
+	Vect_Assign(Pone, p1);
+	Vect_Assign(Qone, q1);
 	while (!PtListIsEmpty(*list1)) {
 		PtListPeek(*list1, p2);
 		Vect_Assign(q2, l2itr->v);
@@ -98,10 +95,8 @@ void dochunk(PtList *list1, PtList list2) {
 		Vect_Assign(q1, q2);
 		l2itr = l2itr->next;
 	}
-	for (c=0; c<3; c++) {
-		p2[c] = Ptemp[c];
-		q2[c] = Qtemp[c];
-	}
+	Vect_Assign(p2, Pone);
+	Vect_Assign(q2, Qone);
 	AddPol(q1, p1, p2, q2);
 }
 
