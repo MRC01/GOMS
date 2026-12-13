@@ -179,12 +179,15 @@ void draw(GrWin *g)
 
 
 void main(int argc, char *argv[]) {
-	Vector	cpos,catt,
+	Vector	cpos = {1.0, 1.0, 20.0},
+			catt = {0.0, 0.0, 0.0},
 			ctrPos = {0.0, 0.0, 0.0, 1.0},
 			xAxis = {10.0, 0.0, 0.0, 1.0},
 			yAxis = {0.0, 10.0, 0.0, 1.0},
 			zAxis = {0.0, 0.0, 10.0, 1.0};
-	double	fov,npd,fpd;
+	double	fov = 75.0*PI/180.0,
+			npd = 0.1,
+			fpd = 20;
 	Matrix	viewTForm;
 	int		cRed[3] = {128, 64, 64},
 			cBlue[3] = {64, 64, 128},
@@ -200,7 +203,7 @@ void main(int argc, char *argv[]) {
 		puts("\tfar is the distance to the far plane");
 		exit(1);
 	}
-	if (argc != 11) {
+	if ((argc != 2) && (argc != 11)) {
 		puts("Incorrect # of arguments.");
 		exit(1);
 	}
@@ -214,16 +217,19 @@ void main(int argc, char *argv[]) {
 	AddAxisLine(pollSrc, ctrPos, yAxis, cGreen);
 	AddAxisLine(pollSrc, ctrPos, zAxis, cBlue);
 
-	for (c=0; c<3; c++) {
-		cpos[c] = atof(argv[c+2]);
-		catt[c] = atof(argv[c+5]);
-	}
-	fov = atof(argv[8])*PI/180.0;
-	npd = atof(argv[9]);
-	fpd = atof(argv[10]);
-	if (fpd<=npd) {
-		puts("Depth of field must greater than zero");
-		exit(1);
+	if(argc > 2) {
+		// Parameters provided, so override the defaults.
+		for (c=0; c<3; c++) {
+			cpos[c] = atof(argv[c+2]);
+			catt[c] = atof(argv[c+5]);
+		}
+		fov = atof(argv[8])*PI/180.0;
+		npd = atof(argv[9]);
+		fpd = atof(argv[10]);
+		if (fpd<=npd) {
+			puts("Depth of field must greater than zero");
+			exit(1);
+		}
 	}
 	Sxsize = GR_WIDTH;
 	Sysize = GR_HEIGHT;
@@ -289,10 +295,10 @@ void main(int argc, char *argv[]) {
 		case 'M':
 			cpos[2] -= zInc*10.0;
 			break;
-		case 'W':
+		case 'w':
 			fov += fovInc;
 			break;
-		case 'N':
+		case 'n':
 			fov -= fovInc;
 			break;
 		}
@@ -300,4 +306,5 @@ void main(int argc, char *argv[]) {
 	// restore input buffering
 	system("/bin/stty cooked echo");
 	gr_close(&gr);
+	printf("CPos: %.2f, %.2f, %.2f\tFOV: %.2f\n",cpos[0], cpos[1], cpos[2], fov*180.0/PI);
 }

@@ -29,34 +29,34 @@ int GetNextPol(PtList *list1, PtList *list2) {
 	char		word[WORDLENGTH+1];
 
 	while (fscanf(frd,"%s",word) != EOF && strcmp(word,"POLYGON") != 0) {
-			p[0] = atof(word);
-			fscanf(frd,"%lf %lf",p+1,p+2);
-			p[3] = 1;
-			PtListAdd(list1, p);
-			Vect_Matr(p, revolve, q);
-			PtListAdd(list2, q);
+		p[0] = atof(word);
+		fscanf(frd,"%lf %lf",p+1,p+2);
+		p[3] = 1;
+		PtListAdd(list1, p);
+		Vect_Matr(p, revolve, q);
+		PtListAdd(list2, q);
 	}
 	return !PtListIsEmpty(*list1);
 }
 
 
 /*
- * COPIES list1 TO list2,
- * REVOLVES list1 INTO list3
- * EMPTIES list1
+ * REVOLVES list1 INTO list2
+ * Assumes list2 is empty (and fills it), iterates through list1 read-only
 */
-void UpdateLists(PtList *list1, PtList *list2, PtList *list3) {
-	Vector	   p, q;
+void UpdateLists(PtList list1, PtList *list2) {
+	Vector	p, q;
+	PtNode	l1itr;
 
-	while(!PtListIsEmpty(*list1)) {
-		PtListGet(list1, p);
+	l1itr = PtListItr(list1);
+	while(l1itr != NULL) {
+		Vect_Assign(p, l1itr->v);
 		p[3] = 1;
 		Vect_Matr(p, revolve, q);
-		PtListAdd(list2, p);
-		PtListAdd(list3, q);
+		PtListAdd(list2, q);
+		l1itr = l1itr->next;
 	}
 }
-
 
 
 /*
@@ -72,25 +72,31 @@ void AddPol (Vector p1, Vector p2, Vector p3, Vector p4) {
 }
 
 
-
-void dochunk(PtList *list1, PtList *list2, PtList *list3) {
+/* create quadrilaterals across corresponding points of the polygons
+ * in list1 and list2,
+ * each of the form Qn -> Pn -> Pn+1 -> Qn+1
+ * Empties list1 but only iterates through list2
+*/
+void dochunk(PtList *list1, PtList list2) {
 	Vector	p1, p2, q1, q2, Ptemp, Qtemp;
+	PtNode	l2itr;
 	register char	c;
 
 	PtListGet(list1, p1);
-	PtListGet(list2, q1);
-	PtListGet(list3, q1);
+	l2itr = PtListItr(list2);
+	Vect_Assign(q1, l2itr->v);
+	l2itr = l2itr->next;
 	for (c=0; c<3; c++) {
 		Ptemp[c] = p1[c];
 		Qtemp[c] = q1[c];
 	}
 	while (!PtListIsEmpty(*list1)) {
 		PtListPeek(*list1, p2);
-		PtListPeek(*list2, q2);
+		Vect_Assign(q2, l2itr->v);
 		AddPol(q1, p1, p2, q2);
 		PtListGet(list1, p1);
-		PtListGet(list2, q1);
-		PtListAdd(list3, q1);
+		Vect_Assign(q1, q2);
+		l2itr = l2itr->next;
 	}
 	for (c=0; c<3; c++) {
 		p2[c] = Ptemp[c];
@@ -100,11 +106,18 @@ void dochunk(PtList *list1, PtList *list2, PtList *list3) {
 }
 
 
+void swap(PtList *a, PtList *b) {
+	PtList	tmp;
+
+	tmp = *a;
+	*a = *b;
+	*b = tmp;
+}
 
 void main(int argc, char *argv[]) {
-	int	chunk,	chunks;
+	int		chunk,	chunks;
 	double	ChunkSize;
-	PtList	source=NULL, target=NULL, targdup=NULL;
+	PtList	source=NULL, target=NULL;
 	char	tmp[WORDLENGTH+1];
 
 	if (argc==1) {
@@ -127,6 +140,7 @@ void main(int argc, char *argv[]) {
 		printf("Can't overwrite/create file %s\n",argv[3]);
 		exit(1);
 	}
+	// Read the first POLYGON prefix to set the file pointer position
 	if (fscanf(frd, "%s", tmp) == EOF || strcmp(tmp, "POLYGON") != 0) {
 		printf("Invalid polygon file: %s\n", argv[1]);
 		exit(1);
@@ -135,15 +149,14 @@ void main(int argc, char *argv[]) {
 	ChunkSize = atof(argv[5]);
 	Matr_Def(yd, ChunkSize, revolve);
 
-	while (GetNextPol(&source, &target)) {
-		dochunk(&source, &target, &targdup);
+	while(GetNextPol(&source, &target)) {
+		dochunk(&source, target);
 		for (chunk=1; chunk<chunks; chunk++) {
-			UpdateLists(&targdup, &source, &target);
-			dochunk(&source, &target, &targdup);
+			UpdateLists(target, &source);
+			swap(&source, &target);
+			dochunk(&source, target);
 		}
-		PtListClear(&targdup);
 	}
 	fclose(fwt);
 	fclose(frd);
 }
-

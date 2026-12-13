@@ -37,7 +37,7 @@ void main(int argc, char *argv[]) {
 
 	if (argc == 1)
 	{
-		puts("TRANFORM filename {list of elementary transformations}");
+		puts("TRANFORM filename {code arg ...}");
 		puts("\tfilename is the name of the file to be transformed");
 		puts("\tTransform codes: xt,yt,zt,xs,ys,zs,us,xr,yr,zr,xd,yd,zd");
 		exit(1);
@@ -112,6 +112,6 @@ void main(int argc, char *argv[]) {
 	fputs("\n", fwt);
 	fclose(fwt);
 	fclose(frd);
-	sprintf(s,"copy temp.txt %s",argv[1]);
+	sprintf(s,"cp temp.txt %s",argv[1]);
 	system(s);
 }
