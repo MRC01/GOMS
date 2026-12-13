@@ -180,12 +180,10 @@ void draw(GrWin *g)
 
 void main(int argc, char *argv[]) {
 	Vector	cpos,catt,
-			xAxis1 = {-10.0, 0.0, 0.0, 1.0},
-			xAxis2 = {10.0, 0.0, 0.0, 1.0},
-			yAxis1 = {0.0, -10.0, 0.0, 1.0},
-			yAxis2 = {0.0, 10.0, 0.0, 1.0},
-			zAxis1 = {0.0, 0.0, -10.0, 1.0},
-			zAxis2 = {0.0, 0.0, 10.0, 1.0};
+			ctrPos = {0.0, 0.0, 0.0, 1.0},
+			xAxis = {10.0, 0.0, 0.0, 1.0},
+			yAxis = {0.0, 10.0, 0.0, 1.0},
+			zAxis = {0.0, 0.0, 10.0, 1.0};
 	double	fov,npd,fpd;
 	Matrix	viewTForm;
 	int		cRed[3] = {128, 64, 64},
@@ -212,9 +210,9 @@ void main(int argc, char *argv[]) {
 	}
 
 	// Add X, Y, Z axes to the drawing
-	AddAxisLine(pollSrc, xAxis1, xAxis2, cRed);
-	AddAxisLine(pollSrc, yAxis1, yAxis2, cGreen);
-	AddAxisLine(pollSrc, zAxis1, zAxis2, cBlue);
+	AddAxisLine(pollSrc, ctrPos, xAxis, cRed);
+	AddAxisLine(pollSrc, ctrPos, yAxis, cGreen);
+	AddAxisLine(pollSrc, ctrPos, zAxis, cBlue);
 
 	for (c=0; c<3; c++) {
 		cpos[c] = atof(argv[c+2]);
