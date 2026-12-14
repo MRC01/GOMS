@@ -123,7 +123,7 @@ void main (int argc, char *argv[]) {
 		if(verbMode) gr_show(&gr);
 	}
 	fclose(v_file);
-	gr_show(&gr);
+	if(!verbMode) gr_show(&gr);
 	// wait for user keyboard entry
 	getc(stdin);
 	gr_close(&gr);
