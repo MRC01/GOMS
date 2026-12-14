@@ -74,17 +74,21 @@ void SetWorldScreenRatios() {
 void main (int argc, char *argv[]) {
 	e_lst	a = NULL, s = NULL, p = NULL;
 	long	currID, newID;
-	int		oldx;
+	int		oldx, verbMode;
 
-	if (argc != 2) {
-		fputs("Use: remhid VIEW_FILE\n", stderr);
+	if(argc < 2 || argc > 3) {
+		fputs("Use: remhid VIEW_FILE [-v]\n", stderr);
 		fputs("\tremoves hidden lines from VIEW_FILE\n", stderr);
+		fputs("\t-v: verbose mode, show screen while processing\n", stderr);
 		exit(1);
 	}
-	if ((v_file = fopen(argv[1], "r")) == NULL) {
+	if((v_file = fopen(argv[1], "r")) == NULL) {
 		fputs("remhid: can't open input file\n", stderr);
 		exit(2);
 	}
+	// verbose mode - show the screen for every scan line
+	verbMode = (argc == 3);
+
 	gr_init(&gr);
 	gr_clear(&gr);
 	/* Set the ratios after initializing the screen,
@@ -106,9 +110,8 @@ void main (int argc, char *argv[]) {
 						e_lst_del(&s, p->id);
 					}
 				if ((newID = find_closest(a)) != currID) {
-					if (currID != -1 && x > oldx) {
+					if (currID != -1)
 						gr_line(&gr, oldx, y, x - 1, y);
-					}
 					if (newID != -1)
 						oldx = x + 1;
 					currID = newID;
@@ -117,6 +120,7 @@ void main (int argc, char *argv[]) {
 			e_lst_fre(&s);
 			e_lst_fre(&a);
 		}
+		if(verbMode) gr_show(&gr);
 	}
 	fclose(v_file);
 	gr_show(&gr);
