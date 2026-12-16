@@ -33,3 +33,8 @@ Thus it processes data from disk files, reading on-the-fly, processing a single 
 One exception is hidden surface removal, which requires comparing polygons to each other to compute intersections.
 Here, GOMS uses edge and point lists and stacks.
 These are implemented directly with pointers, since C++ and STL didn't exist back then.
+
+Note that since each polygon is processed independently, this code would benefit from multi-threading.
+Back then, multi-threading did not exist.
+Multi-processing did exist (using fork()/exec()) but multi-processor computers were quite rare
+(even the servers at UCD were single-CPU PDP-11s).
