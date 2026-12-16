@@ -16,9 +16,11 @@ The final project was to model and display the hall outside the classroom.
 Back then I wrote the code on my Leading Edge Model D,
 a 4.77 MHz IBM XT clone with Hercules 720x348 graphics,
 using DOS and Turbo C.
-During this class I got an 8087 math coprocessor, which made this code run about twice as fast.
+During this class I got an 8087 math co-processor, which made this code run about twice as fast
+(Intel CPUs now have this built-in, since the 80486).
 I also wrote code to print to my Epson FX-85 dot matrix printer,
 whatever was displayed on the screen.
+This worked by directly addressing the print head's vertical row of pins to match the screen pixels.
 
 37 years later, I got bored and decided to get this old code working on my Ubuntu Linux system.
 I used SDL 2 for the display graphics, since it is simple to use.
