@@ -110,7 +110,6 @@ class view_dyn extends Object
 		*/
 		for (i = 0; i < 5; i++)
 			m[i+1] = m[i].mult(m[i+1]);
-
 		return m[5];
 	}
 
@@ -195,6 +194,14 @@ class view_dyn extends Object
 		}
 	}
 
+	protected void printCamera()
+	{
+		System.out.printf("Camera: %.2f,%.2f,%.2f; Center: %.2f,%.2f,%.2f; fov: %.1f\n\r"
+				, cpos.v[0], cpos.v[1], cpos.v[2]
+				, catt.v[0], catt.v[1], catt.v[2]
+				, fov*180.0/Math.PI);
+	}
+
 	/*	Create a polygon consisting of the line defined by points a1 & a2.
 	 	Add it to the given PolyList.
 	*/
@@ -219,21 +226,27 @@ class view_dyn extends Object
 			System.out.printf("Can't read file %s\n",args[0]);
 			System.exit(1);
 		}
-		// Add X, Y, Z axes to the drawing
+		// Add X, Y, Z axes to the picture
 		addAxisLine(pollSrc, pos0, xAxis, Color.RED);
 		addAxisLine(pollSrc, pos0, yAxis, Color.GREEN);
 		addAxisLine(pollSrc, pos0, zAxis, Color.BLUE);
 
-		if(args.length > 1)
+		if(args.length > 3)
 		{
-			// Parameters provided, so override the defaults.
-			for(i=0; i<3; i++)
-			{
-				cpos.v[i] = Double.valueOf(args[i+1]);
-				catt.v[i] = Double.valueOf(args[i+4]);
-			}
+			for(i=1; i<4; i++)
+				cpos.v[i] = Double.valueOf(args[i]);
+		}
+		if(args.length > 6)
+		{
+			for(i=4; i<7; i++)
+				catt.v[i] = Double.valueOf(args[i]);
+		}
+		if(args.length > 7)
 			fov = Double.valueOf(args[7])*Math.PI/180.0;
+		if(args.length > 8)
 			npd = Double.valueOf(args[8]);
+		if(args.length > 9)
+		{
 			fpd = Double.valueOf(args[9]);
 			if(fpd <= npd)
 			{
@@ -267,11 +280,12 @@ class view_dyn extends Object
 		ch = 0;
 		while(Character.toUpperCase(ch) != 'Q')
 		{
-			// Re-compute the picture
+			// Compute the view transform
 			viewTForm = buildCamera(cpos, catt, fov, npd, fpd);
+			// Apply it to the source to create the view
 			pollView = applyViewMatrix(viewTForm, pollSrc);
 
-			// Draw and show the picture
+			// Draw and show the view
 			gr.clearScreen();
 			draw(gr, pollView);
 			gr.swapBuf();
@@ -295,6 +309,7 @@ class view_dyn extends Object
 			case 'M': cpos.v[2] -= zInc*10.0; break;
 			case 'w': fov += fovInc; break;
 			case 'n': fov -= fovInc; break;
+			case '?': printCamera(); break;
 			}
 		}
 		// Close the JFrame

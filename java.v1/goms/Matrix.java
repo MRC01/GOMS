@@ -45,22 +45,32 @@ public class Matrix extends Object
 				m[c][d] = 0.0;
 	}
 
-	/* Multiply 2 matrices & return the result.
+	/* Multiply this matrix by m2 & return the result.
+		The result is a newly created matrix.
 		Safe to call as: m2 = m1.Mult(m2);
 	 */
 	public Matrix mult(Matrix m2)
 	{
-		int		i,j;
 		Matrix	rc;
 
 		rc = new Matrix();
+		mult(m2, rc);
+		return rc;
+	}
+
+	/*	Multiply this matrix by m2, put the results into Mout.
+		No new matrix is created.
+	*/
+	public void mult(Matrix m2, Matrix mOut)
+	{
+		int		i, j;
+
 		for (i=0; i<4; i++)
 			for (j=0; j<4; j++)
-				rc.m[i][j] = m[i][0]*m2.m[0][j] +
+				mOut.m[i][j] = m[i][0]*m2.m[0][j] +
 						m[i][1]*m2.m[1][j] +
 						m[i][2]*m2.m[2][j] +
 						m[i][3]*m2.m[3][j];
-		return rc;
 	}
 
 	/*	Given a type and parameter

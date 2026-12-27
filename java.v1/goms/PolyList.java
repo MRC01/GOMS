@@ -9,6 +9,7 @@ import java.util.*;
 
 public class PolyList extends LinkedList<PointList>
 {
+	// Create and return a PolyList from the given file
 	public static PolyList fromFile(String fName) throws IOException
 	{
 		PolyList	rc = null;
@@ -17,7 +18,6 @@ public class PolyList extends LinkedList<PointList>
 		{
 			String		tok;
 			PointList	pol;
-			boolean		firstTime = true;
 
 			pol = null;
 			rc = new PolyList();
@@ -28,9 +28,7 @@ public class PolyList extends LinkedList<PointList>
 				//System.out.printf("tok: %s\n", tok);
 				if("POLYGON".equals(tok))
 				{
-					if(firstTime)
-						firstTime = false;
-					else
+					if(pol != null)
 						rc.add(pol);
 					// start a new polygon (PointList)
 					pol = new PointList();
@@ -49,7 +47,7 @@ public class PolyList extends LinkedList<PointList>
 			// Reached end of file; add the last polygon (if there is one).
 			if((pol != null) && (!pol.isEmpty()))
 				rc.add(pol);
-			}
+		}
 		return rc;
 	}
 }

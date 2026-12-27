@@ -51,27 +51,26 @@ public class Vector extends Object
 	*/
 	public Vector mult(Matrix m)
 	{
-		int		i;
 		Vector	rc;
 
 		rc = new Vector();
+		mult(m, rc);
+		return rc;
+	}
+
+	/*	Multiplies this vector by a matrix, puts the result into vOut.
+		No new Vector is created.
+	*/
+	public void mult(Matrix m, Vector vOut)
+	{
+		int		i;
 		for (i=0; i<4; i++)
-			rc.v[i] = v[0]*m.m[0][i]
+			vOut.v[i] = v[0]*m.m[0][i]
 					+ v[1]*m.m[1][i]
 					+ v[2]*m.m[2][i]
 					+ v[3]*m.m[3][i];
 		for (i=0; i<4; i++)
-			rc.v[i] = rc.v[i]/rc.v[3];
-		return rc;
-	}
-
-	/* Multiplies this vector by a matrix
-		Copies result into given product vector.
-		Save to call as: v = v.Mult(m, v);
-	*/
-	public void mult(Matrix m, Vector product)
-	{
-		product.assign(mult(m));
+			vOut.v[i] = vOut.v[i]/vOut.v[3];
 	}
 
 	public double dotProd(Vector v2)
