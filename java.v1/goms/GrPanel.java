@@ -103,6 +103,8 @@ public class GrPanel extends JPanel
 	}
 	public void drawLine(int x1, int y1, int x2, int y2, Color c)
 	{
+		//MRC:debug
+		//System.out.printf("line color: %s\n", c.toString());
 		gphImg[idxImgBuf].setColor(c);
 		gphImg[idxImgBuf].drawLine(x1, y1, x2, y2);
 	}

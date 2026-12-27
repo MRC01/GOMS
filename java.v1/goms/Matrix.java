@@ -73,13 +73,10 @@ public class Matrix extends Object
 	}
 	public static Matrix create(TForm type, double parm)
 	{
-		int		i,j;
 		Matrix	rc;
 
 		rc = new Matrix();
-		for (i=0; i<4; i++)
-			for (j=0; j<4; j++)
-				rc.m[i][j] = 0.0;
+		rc.setZero();
 		rc.m[3][3] = 1.0;
 
 		switch(type)

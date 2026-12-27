@@ -14,7 +14,12 @@ public class PointList extends LinkedList<Vector>
 		itsColor = Color.LIGHT_GRAY;
 	}
 
-	public void setColor(Color c) { itsColor = c; }
+	public void setColor(Color c)
+	{
+		//MRC:debug
+		//System.out.printf("pointlist color: %s\n", c.toString());
+		itsColor = c;
+	}
 	public Color getColor() { return itsColor; }
 
 	protected Color	itsColor;

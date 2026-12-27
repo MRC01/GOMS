@@ -38,16 +38,16 @@ class view_dyn extends Object
 
 	Vector	cpos = new Vector(1.0, 1.0, 10.0),
 			catt = new Vector(0.0, 0.0, 0.0),
-			ctrPos = new Vector(0.0, 0.0, 0.0),
+			pos0 = new Vector(0.0, 0.0, 0.0),
 			xAxis = new Vector(10.0, 0.0, 0.0),
 			yAxis = new Vector(0.0, 10.0, 0.0),
 			zAxis = new Vector(0.0, 0.0, 10.0);
-	int		Sxsize, Sysize;
 	double	fov = 75.0*Math.PI/180.0,
-			npd = 0.1,
+			npd = 1.0,
 			fpd = 20,
 			sx, sy, xe, ye, W_Sxrat, W_Syrat;
-	Matrix	viewTForm;
+	int		Sxsize, Sysize;
+	Matrix		viewTForm;
 	PolyList	pollSrc, pollView;
 	JFrame		f;
 	GrPanel		gr;
@@ -130,6 +130,7 @@ class view_dyn extends Object
 		{
 			polTgt = new PointList();
 			polSrc = itPol.next();
+			polTgt.setColor(polSrc.getColor());
 			// For each point in the source polygon
 			itPoint = polSrc.iterator();
 			while(itPoint.hasNext())
@@ -162,12 +163,11 @@ class view_dyn extends Object
 	void draw(GrPanel gr, PolyList pollView)
 	{
 		Color		c;
-		Vector		vec, Wvold, Wfv, Wv;
+		Vector		vec, Wvold, Wfv;
 		PointList	pol;
 		Iterator<PointList>	itPoly;
 		Iterator<Vector>	itPoint;
 
-		Wv = new Vector();
 		Wfv = new Vector();
 		Wvold = new Vector();
 		// Iterate through the polygons
@@ -187,9 +187,8 @@ class view_dyn extends Object
 				// iterate through the rest
 				while(itPoint.hasNext()) {
 					vec = itPoint.next();
-					Wv.assign(vec);
-					drawLine(gr, Wvold, Wv, c);
-					Wvold.assign(Wv);
+					drawLine(gr, Wvold, vec, c);
+					Wvold.assign(vec);
 				}
 				drawLine(gr, Wvold, Wfv, c);
 			}
@@ -221,9 +220,9 @@ class view_dyn extends Object
 			System.exit(1);
 		}
 		// Add X, Y, Z axes to the drawing
-		addAxisLine(pollSrc, ctrPos, xAxis, Color.RED);
-		addAxisLine(pollSrc, ctrPos, yAxis, Color.GREEN);
-		addAxisLine(pollSrc, ctrPos, zAxis, Color.BLUE);
+		addAxisLine(pollSrc, pos0, xAxis, Color.RED);
+		addAxisLine(pollSrc, pos0, yAxis, Color.GREEN);
+		addAxisLine(pollSrc, pos0, zAxis, Color.BLUE);
 
 		if(args.length > 1)
 		{
