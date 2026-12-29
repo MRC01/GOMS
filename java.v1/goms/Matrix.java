@@ -91,58 +91,58 @@ public class Matrix extends Object
 
 		switch(type)
 		{
-		case TForm.XT:
+		case XT:
 			rc.m[3][0] = parm;
 			rc.m[0][0] = rc.m[1][1] = rc.m[2][2] = 1.0;
 			break;
-		case TForm.YT:
+		case YT:
 			rc.m[3][1] = parm;
 			rc.m[0][0] = rc.m[1][1] = rc.m[2][2] = 1.0;
 			break;
-		case TForm.ZT:
+		case ZT:
 			rc.m[3][2] = parm;
 			rc.m[0][0] = rc.m[1][1] = rc.m[2][2] = 1.0;
 			break;
-		case TForm.XS:
+		case XS:
 			rc.m[0][0] = parm;
 			rc.m[1][1] = rc.m[2][2] = 1.0;
 			break;
-		case TForm.YS:
+		case YS:
 			rc.m[1][1] = parm;
 			rc.m[0][0] = rc.m[2][2] = 1.0;
 			break;
-		case TForm.ZS:
+		case ZS:
 			rc.m[2][2] = parm;
 			rc.m[0][0] = rc.m[1][1] = 1.0;
 			break;
-		case TForm.US:
+		case US:
 			rc.m[0][0] = rc.m[1][1] = rc.m[2][2] = parm;
 			break;
-		case TForm.XD:
+		case XD:
 			parm *= PI_180;
-		case TForm.XR:
+		case XR:
 			rc.m[0][0] = 1.0;
 			rc.m[1][1] = rc.m[2][2] = Math.cos(parm);
 			rc.m[1][2] = Math.sin(parm);
 			rc.m[2][1] = -rc.m[1][2];
 			break;
-		case TForm.YD:
+		case YD:
 			parm *= PI_180;
-		case TForm.YR:
+		case YR:
 			rc.m[1][1] = 1.0;
 			rc.m[0][0] = rc.m[2][2] = Math.cos(parm);
 			rc.m[2][0] = Math.sin(parm);
 			rc.m[0][2] = -rc.m[2][0];
 			break;
-		case TForm.ZD:
+		case ZD:
 			parm *= PI_180;
-		case TForm.ZR:
+		case ZR:
 			rc.m[2][2] = 1.0;
 			rc.m[0][0] = rc.m[1][1] = Math.cos(parm);
 			rc.m[0][1] = Math.sin(parm);
 			rc.m[1][0] = -rc.m[0][1];
 			break;
-		case TForm.ID:
+		case ID:
 			rc.m[0][0] = rc.m[1][1] = rc.m[2][2] = rc.m[3][3] = parm;
 			break;
 		}
