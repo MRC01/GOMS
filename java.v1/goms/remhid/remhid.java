@@ -223,6 +223,11 @@ class remhid extends Object
 
 		if((t1.v[1] - p.v[1]) * (t2.v[1] - p.v[1]) < 0.0)
 		{
+			if(iSecIdx > 2)
+			{
+				System.err.printf("Error:chk_seg iSecIdx=%d; too many edges.\n\r", iSecIdx);
+				return 0;
+			}
 			// Compute X & Z coords of intersection
 			w1 = Vector.diff(t1, p);
 			w2 = Vector.diff(t2, p);

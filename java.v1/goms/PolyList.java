@@ -73,6 +73,9 @@ public class PolyList extends LinkedList<PointList>
 					x = Double.valueOf(tok);
 					y = f.nextDouble();
 					z = f.nextDouble();
+					// add a new point (Vector) to the polygon
+					pol.add(new Vector(x, y, z));
+					// Update the max extents of the picture as we go
 					if(x < rc.minX)
 						rc.minX = x;
 					else if(x > rc.maxX)
@@ -85,8 +88,6 @@ public class PolyList extends LinkedList<PointList>
 						rc.minZ = z;
 					else if(z > rc.maxZ)
 						rc.maxZ = z;
-					// add a new point (Vector) to the polygon
-					pol.add(new Vector(x, y, z));
 				}
 			}
 			// Reached end of file; add the last polygon (if there is one).
@@ -96,6 +97,7 @@ public class PolyList extends LinkedList<PointList>
 		return rc;
 	}
 
+	// The max extents of the picture, useful for scaling & coloring
 	public double	minX = Double.MAX_VALUE
 					, minY = Double.MAX_VALUE
 					, minZ = Double.MAX_VALUE
