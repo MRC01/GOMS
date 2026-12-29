@@ -19,17 +19,17 @@ class view_dyn extends Object
 		view_dyn	me;
 
 		if (args.length < 1) {
-			System.out.println("VIEW_DYN filename {camera center field near far}");
-			System.out.println("\tfilename is the name of the file to be transformed");
-			System.out.println("\tcamera: position of the camera (3 coordinates)");
-			System.out.println("\tcenter: center of attention (3 coordinates)");
-			System.out.println("\tfield: field of view (in degrees)");
-			System.out.println("\tnear: distance to the near plane");
-			System.out.println("\tfar: distance to the far plane");
+			System.out.println("VIEW_DYN filename {camera center field near far}\r");
+			System.out.println("\tfilename is the name of the file to be transformed\r");
+			System.out.println("\tcamera: position of the camera (3 coordinates)\r");
+			System.out.println("\tcenter: center of attention (3 coordinates)\r");
+			System.out.println("\tfield: field of view (in degrees)\r");
+			System.out.println("\tnear: distance to the near plane\r");
+			System.out.println("\tfar: distance to the far plane\r");
 			System.exit(1);
 		}
 		if ((args.length != 1) && (args.length != 10)) {
-			System.out.println("Incorrect # of arguments.");
+			System.out.println("Incorrect # of arguments.\r");
 			System.exit(1);
 		}
 		me = new view_dyn();

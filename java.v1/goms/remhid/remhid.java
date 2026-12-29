@@ -7,45 +7,46 @@
 package goms.remhid;
 
 import java.util.Iterator;
-import java.awt.Color;
 import javax.swing.*;
 
 import goms.*;
 
-class remhid extends Object
+public class remhid extends Object
 {
 	public static void main (String args[]) throws Exception
 	{
 		remhid	me;
 
 		if(args.length < 1 || args.length > 2) {
-			System.out.println("Use: remhid VIEW_FILE [-v]");
-			System.out.println("\tremoves hidden lines from VIEW_FILE");
-			System.out.println("\t-v: view while drawing");
+			System.out.println("Use: remhid VIEW_FILE [THREADS]\r");
+			System.out.println("\tremoves hidden lines from VIEW_FILE\r");
+			System.out.println("\tTHREADS: number of threads; optional, default is # of cores\r");
 			System.exit(1);
 		}
 		me = new remhid();
 		me.run(args);
 	}
 
+	// This is a performance-intensive operation, so track how long it takes to run.
 	protected void run(String args[]) throws Exception
 	{
-		int				oldx;
-		boolean			verbMode;
-		PolyList		pollSrc;
-		Iterator<Edge>	itEl;
-		Edge			e, oldEdge, newEdge;
-		double			xW, yW;
+		int		i,
+				row, rowBlock;
+		long	t1, t2, t3;
 
+		t1 = System.nanoTime();
 		// Read the picture
 		pollSrc = PolyList.readFile(args[0]);
 		if(pollSrc.isEmpty())
 		{
-			System.out.printf("Can't read file %s\n",args[0]);
+			System.out.printf("Can't read file %s\n\r",args[0]);
 			System.exit(1);
 		}
+		if(args.length == 2)
+			tCount = Integer.valueOf(args[1]);
+		else
+			tCount = Runtime.getRuntime().availableProcessors();
 		setZScaleColor(pollSrc);
-		verbMode = args.length > 1;
 
 		// Initialize the graphics
 		SetWorldScreenRatios();
@@ -53,76 +54,59 @@ class remhid extends Object
 		f.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
 		f.setSize(sXmax, sYmax);
 		gr = new GrPanel();
-		// Single-buffered so we can see results as it draws.
-		gr.init(sXmax, sYmax, false);
+		gr.init(sXmax, sYmax);
 		f.add(gr);
 		f.pack();
 		f.setVisible(true);
 
-		// Draw the picture
-		for(y = 0; y < sYmax; y++) {
-			yW = StoWy(y);
-			edgeSL = buildEL(yW, pollSrc);
-			if(!edgeSL.isEmpty()) {
-				oldx = 0;
-				oldEdge = null;
-				edgeAct = new EdgeList();
-				for(x = 0; x < sXmax; x++) {
-					xW = StoWx(x);
-					// add to Active, all edges that this X point has reached
-					itEl = edgeSL.values().iterator();
-					while(itEl.hasNext())
-					{
-						e = itEl.next();
-						if((e.x1 <= xW) && (!edgeAct.containsKey(e.id)))
-							edgeAct.put(e.id, e);
-					}
-					// remove all edges this X point has passed
-					itEl = edgeAct.values().iterator();
-					while(itEl.hasNext())
-					{
-						e = itEl.next();
-						if(e.x2 < xW)
-						{
-							// remove from edgeAct using this iterator,
-							// to avoid concurrent modification exception
-							itEl.remove();
-							// also remove from edgeSL
-							edgeSL.remove(e.id);
-						}
-					}
-					// Now edgeAct has all active edges
-					newEdge = findClosest(edgeAct, xW);
-					if(!matchID(newEdge, oldEdge))
-					{
-						if(oldEdge != null)
-						{
-							int	shade = zToColor((oldEdge.z1 + oldEdge.z2) / 2.0);
-							Color c = new Color(shade, shade, shade);
-							gr.drawLine(oldx, y, x-1, y, c);
-						}
-						if(newEdge != null)
-							oldx = x+1;
-						oldEdge = newEdge;
-					}
-				}
+		// Set up the worker threads
+		worker = new RHWorker[tCount];
+		rowBlock = sYmax / tCount;
+		for(i = 0; i < tCount; i++)
+		{
+			worker[i] = new RHWorker();
+			worker[i].pan = gr;
+			worker[i].rh = this;
+			row = rowBlock * i;
+			worker[i].yStart = row;
+			if(i == tCount - 1)
+			{
+				/* The last thread goes to the end of the screen,
+				 * so it has a few extra rows if screen size is not an exact multiple of thread count.
+				*/
+				worker[i].yEnd = sYmax;
 			}
-			if(verbMode) gr.showPanel();
+			else
+				worker[i].yEnd = row + rowBlock;
 		}
-		if(!verbMode) gr.showPanel();
+		t2 = System.nanoTime();
+		/*	Run the threads & wait for them to finish
+			The main code is in class RHWorker (q.v.).
+		*/
+		for(i = 0; i < tCount; i++)
+			worker[i].start();
+		for(i = 0; i < tCount; i++)
+			worker[i].join();
+		// Show the image the threads created
+		gr.swapBuf();
+		gr.showPanel();
 		// Done; wait for user keyboard entry
+		t3 = System.nanoTime();
+		System.out.printf("Threads: %d. Nanos: Setup %,d, Process & draw: %,d\n\r"
+				, tCount, t2-t1, t3-t2);
 		System.in.read();
 		f.dispose();
 	}
 
-	int			x, y,
-				sXmax, sYmax,
-				sXhalf, sYhalf;
+	int			sXmax, sYmax,
+				sXhalf, sYhalf,
+				tCount;
 	double		S_Wxrat, S_Wyrat,
 				W_Sxrat, W_Syrat,
 				zColorScaleMult, zColorScalePlus,
 				asp_ratio;
-	EdgeList	edgeSL, edgeAct;
+	PolyList	pollSrc;
+	RHWorker	worker[];
 	JFrame		f;
 	GrPanel		gr;
 
