@@ -30,12 +30,11 @@ class remhid extends Object
 
 	protected void run(String args[]) throws Exception
 	{
-		Object			oldID, newID;
 		int				oldx;
 		boolean			verbMode;
 		PolyList		pollSrc;
 		Iterator<Edge>	itEl;
-		Edge			e;
+		Edge			e, oldEdge, newEdge;
 		double			xW, yW;
 
 		// Read the picture
@@ -45,6 +44,7 @@ class remhid extends Object
 			System.out.printf("Can't read file %s\n",args[0]);
 			System.exit(1);
 		}
+		setZScaleColor(pollSrc);
 		verbMode = args.length > 1;
 
 		// Initialize the graphics
@@ -65,7 +65,7 @@ class remhid extends Object
 			edgeSL = buildEL(yW, pollSrc);
 			if(!edgeSL.isEmpty()) {
 				oldx = 0;
-				oldID = null;
+				oldEdge = null;
 				edgeAct = new EdgeList();
 				for(x = 0; x < sXmax; x++) {
 					xW = StoWx(x);
@@ -92,14 +92,18 @@ class remhid extends Object
 						}
 					}
 					// Now edgeAct has all active edges
-					newID = findClosest(edgeAct, xW);
-					if(!match(newID, oldID))
+					newEdge = findClosest(edgeAct, xW);
+					if(!matchID(newEdge, oldEdge))
 					{
-						if(oldID != null)
-							gr.drawLine(oldx, y, x-1, y);
-						if(newID != null)
+						if(oldEdge != null)
+						{
+							int	shade = zToColor((oldEdge.z1 + oldEdge.z2) / 2.0);
+							Color c = new Color(shade, shade, shade);
+							gr.drawLine(oldx, y, x-1, y, c);
+						}
+						if(newEdge != null)
 							oldx = x+1;
-						oldID = newID;
+						oldEdge = newEdge;
 					}
 				}
 			}
@@ -116,6 +120,7 @@ class remhid extends Object
 				sXhalf, sYhalf;
 	double		S_Wxrat, S_Wyrat,
 				W_Sxrat, W_Syrat,
+				zColorScaleMult, zColorScalePlus,
 				asp_ratio;
 	EdgeList	edgeSL, edgeAct;
 	JFrame		f;
@@ -124,11 +129,11 @@ class remhid extends Object
 	/*	Returns the ID of the polygon in the given EdgeList,
 		closest to the observer (maximal Z value for the current X coordinate).
 	*/
-	protected Object findClosest(EdgeList el, double xW)
+	protected Edge findClosest(EdgeList el, double xW)
 	{
 		double	Zmax = -Double.MAX_VALUE,
 				z;
-		Object	rc = null;
+		Edge	rc = null;
 		Iterator<Edge>	itEl;
 		Edge			e;
 
@@ -140,7 +145,7 @@ class remhid extends Object
 			if(z > Zmax)
 			{
 				Zmax = z;
-				rc = e.id;
+				rc = e;
 			}
 		}
 		return rc;
@@ -153,11 +158,6 @@ class remhid extends Object
 		In extremely rare cases, a single point might intersect.
 			This is handled by creating an edge with identical left & right points
 			and a dz of zero.
-		For each edge, compute the X and Z coordinates and the Z-X slope.
-		ID:		of polygon (unique within picture)
-		x1, z1:	leftmost point
-		x2, z2:	rightmost point
-		dz: 	Z-X slope of the intersecting edge
 	*/
 	protected EdgeList buildEL(double yW, PolyList poll)
 	{
@@ -203,10 +203,14 @@ class remhid extends Object
 		return rc;
 	}
 
-
-	/*	Checks whether the segment between t1 & t2 crosses the Y plane of the scan line.
-		If it does, computes the intersection point and packs it into iSecPts.
-		The intersection point is X & Z coords only, and it packs into either
+	/*	Check whether the segment between t1 & t2 crosses the Y plane of the scan line.
+		If it does, compute the intersection points (an edge) and packs it into iSecPts.
+		Each edge:
+		ID:		of polygon (unique within picture)
+		x1, z1:	leftmost point
+		x2, z2:	rightmost point
+		dz: 	Z-X slope of the intersecting edge
+		It packs into either
 		the first 2, or last 2, coords of iSecPts.
 		Returns 0 if no intersection, otherwise 2.
 		This return value can be used as the index into iSecPts for the next call.
@@ -234,12 +238,11 @@ class remhid extends Object
 		else return 0;
 	}
 
-
 	/*	Add the given intersection points to the edgelist.
-		There are always either 1 or 2 points,
+		There are always either 1 or 2 points, each having 2 coordinates,
 		so iSecIdx must be either 2 or 4.
 	*/
-	protected void flush_pol (EdgeList el, Object pol_id, Vector iSecPts, int iSecIdx)
+	protected void flush_pol(EdgeList el, Object pol_id, Vector iSecPts, int iSecIdx)
 	{
 		Edge	e = new Edge();
 		int		idx;
@@ -297,12 +300,28 @@ class remhid extends Object
 		return (1.0 - y) * W_Syrat;
 	}
 
-	// null-safe match/equals
-	protected boolean match(Object o1, Object o2)
+	// Return a color shade for the given z value
+	protected int zToColor(double z)
 	{
-		if(o1 == null)
-			return o2 == null;
-		else
-			return o1.equals(o2);
+		return (int)((z + zColorScalePlus) * zColorScaleMult + 63);
+	}
+
+	// Set the scale factors for color to represent the Z axis
+	protected void setZScaleColor(PolyList poll)
+	{
+		zColorScaleMult = (192.0 / (poll.maxZ - poll.minZ));
+		zColorScalePlus = -poll.minZ;
+	}
+
+	// null-safe match edges by ID
+	protected boolean matchID(Edge e1, Edge e2)
+	{
+		if(e1 == null)
+			return e2 == null;
+		if(e1.id == null)
+			return e2.id == null;
+		if(e2 == null)
+			return false;
+		return e1.id.equals(e2.id);
 	}
 }

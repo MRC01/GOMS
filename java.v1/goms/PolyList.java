@@ -69,13 +69,24 @@ public class PolyList extends LinkedList<PointList>
 				}
 				else
 				{
+					double	x, y, z;
+					x = Double.valueOf(tok);
+					y = f.nextDouble();
+					z = f.nextDouble();
+					if(x < rc.minX)
+						rc.minX = x;
+					else if(x > rc.maxX)
+						rc.maxX = x;
+					if(y < rc.minY)
+						rc.minY = y;
+					else if(y > rc.maxY)
+						rc.maxY = y;
+					if(z < rc.minZ)
+						rc.minZ = z;
+					else if(z > rc.maxZ)
+						rc.maxZ = z;
 					// add a new point (Vector) to the polygon
-					pol.add(new Vector(
-							Double.valueOf(tok)
-							, f.nextDouble()
-							, f.nextDouble()
-							)
-						);
+					pol.add(new Vector(x, y, z));
 				}
 			}
 			// Reached end of file; add the last polygon (if there is one).
@@ -84,4 +95,11 @@ public class PolyList extends LinkedList<PointList>
 		}
 		return rc;
 	}
+
+	public double	minX = Double.MAX_VALUE
+					, minY = Double.MAX_VALUE
+					, minZ = Double.MAX_VALUE
+					, maxX = -Double.MAX_VALUE
+					, maxY = -Double.MAX_VALUE
+					, maxZ = -Double.MAX_VALUE;
 }
