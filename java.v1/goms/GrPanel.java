@@ -9,6 +9,14 @@ import java.awt.image.*;
 import javax.swing.*;
 
 /*	This is the JPanel that handles the graphics.
+
+	By default, it is double-buffered.
+		Drawing happens in the non-displayed image buffer.
+		When you want to see it, call swapBuf(), then showPanel()
+	It can operate single-buffered.
+		Here, drawing happens in the displayed image guffer.
+		When you want to see it, call showPanel()
+
 	Note: users of this class always specify colors as Color objects.
 	Internally, some operations are done directly to the BufferedImage,
 		while others are done to the Graphics that wraps the BufferedImage.
@@ -33,6 +41,7 @@ public class GrPanel extends JPanel
 			COLOR_RGB_LIGHT_GRAY = Color.LIGHT_GRAY.getRGB(),
 			COLOR_RGB_DARK_GRAY = Color.DARK_GRAY.getRGB();
 
+	boolean			bufModeDual;
 	int				xSize, ySize,
 					idxImgScr, idxImgBuf;
 	BufferedImage	bufImg[];
@@ -40,10 +49,19 @@ public class GrPanel extends JPanel
 
 	public void init()
 	{
-		init(DEFAULT_WIDTH, DEFAULT_HEIGHT);
+		init(DEFAULT_WIDTH, DEFAULT_HEIGHT, true);
+	}
+	public void init(boolean modeDual)
+	{
+		init(DEFAULT_WIDTH, DEFAULT_HEIGHT, modeDual);
 	}
 	public void init(int xs, int ys)
 	{
+		init(xs, ys, true);
+	}
+	public void init(int xs, int ys, boolean modeDual)
+	{
+		bufModeDual = modeDual;
 		xSize = xs;
 		ySize = ys;
 		bufImg = new BufferedImage[2];
@@ -53,7 +71,7 @@ public class GrPanel extends JPanel
 		gphImg[0] = bufImg[0].getGraphics();
 		gphImg[1] = bufImg[1].getGraphics();
 		idxImgScr = 0;
-		idxImgBuf = 1;
+		idxImgBuf = bufModeDual ? 1 : 0;
 
 		setBackground(Color.BLACK);
 	}

@@ -221,7 +221,7 @@ class view_dyn extends Object
 				asp_ratio;
 
 		// Read the picture
-		pollSrc = PolyList.fromFile(args[0]);
+		pollSrc = PolyList.readFile(args[0]);
 		if(pollSrc.isEmpty()) {
 			System.out.printf("Can't read file %s\n",args[0]);
 			System.exit(1);
@@ -309,6 +309,7 @@ class view_dyn extends Object
 			case 'M': cpos.v[2] -= zInc*10.0; break;
 			case 'w': fov += fovInc; break;
 			case 'n': fov -= fovInc; break;
+			case 'f': pollView.writeFile("viewTmp.p"); break;
 			case '?': printCamera(); break;
 			}
 		}

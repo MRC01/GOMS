@@ -28,6 +28,11 @@ public class Vector extends Object
 		v[3] = 1.0;
 	}
 
+	public static Vector zero()
+	{
+		return vecZero;
+	}
+
 	// Return a new vector that is the difference between the given vectors
 	public static Vector diff(Vector v1, Vector v2)
 	{
@@ -84,4 +89,6 @@ public class Vector extends Object
 	}
 
 	public double v[];
+
+	protected static final Vector vecZero = new Vector();
 }
