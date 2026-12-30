@@ -45,7 +45,7 @@ public class remhid extends Object
 		if(args.length == 2)
 			tCount = Integer.valueOf(args[1]);
 		else
-			tCount = Runtime.getRuntime().availableProcessors();
+			tCount = Runtime.getRuntime().availableProcessors() / 2;
 		setZScaleColor(pollSrc);
 
 		// Initialize the graphics
