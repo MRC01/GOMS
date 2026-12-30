@@ -76,18 +76,7 @@ public class PolyList extends LinkedList<PointList>
 					// add a new point (Vector) to the polygon
 					pol.add(new Vector(x, y, z));
 					// Update the max extents of the picture as we go
-					if(x < rc.minX)
-						rc.minX = x;
-					else if(x > rc.maxX)
-						rc.maxX = x;
-					if(y < rc.minY)
-						rc.minY = y;
-					else if(y > rc.maxY)
-						rc.maxY = y;
-					if(z < rc.minZ)
-						rc.minZ = z;
-					else if(z > rc.maxZ)
-						rc.maxZ = z;
+					rc.setExtentPoint(x, y, z);
 				}
 			}
 			// Reached end of file; add the last polygon (if there is one).
@@ -95,6 +84,47 @@ public class PolyList extends LinkedList<PointList>
 				rc.add(pol);
 		}
 		return rc;
+	}
+
+	/*	Scan all points in the picure and (re)set the extents
+		Note: this is expensive, and not needed if it was loaded from a file,
+			unless it was transformed.
+		Also, the extents don't often need to be set.
+	*/
+	public void setExtents()
+	{
+		Iterator<PointList>	it1;
+		Iterator<Vector>	it2;
+		PointList	pl;
+		Vector		p;
+
+		it1 = iterator();
+		while(it1.hasNext())
+		{
+			pl = it1.next();
+			it2 = pl.iterator();
+			while(it2.hasNext())
+			{
+				p = it2.next();
+				setExtentPoint(p.v[0], p.v[1], p.v[2]);
+			}
+		}
+	}
+
+	protected void setExtentPoint(double x, double y, double z)
+	{
+		if(x < minX)
+			minX = x;
+		else if(x > maxX)
+			maxX = x;
+		if(y < minY)
+			minY = y;
+		else if(y > maxY)
+			maxY = y;
+		if(z < minZ)
+			minZ = z;
+		else if(z > maxZ)
+			maxZ = z;
 	}
 
 	// The max extents of the picture, useful for scaling & coloring

@@ -11,6 +11,7 @@ import java.awt.Color;
 import javax.swing.*;
 
 import goms.*;
+import goms.remhid.*;
 
 class view_dyn extends Object
 {
@@ -50,6 +51,7 @@ class view_dyn extends Object
 	PolyList	pollSrc, pollView;
 	JFrame		f;
 	GrPanel		gr;
+	remhid		rh;
 
 	/*	Build camera transformation matrix
 		for the given camera position settings
@@ -129,6 +131,7 @@ class view_dyn extends Object
 			polTgt = new PointList();
 			polSrc = itPol.next();
 			polTgt.setColor(polSrc.getColor());
+			polTgt.setID(polSrc.getID());
 			// For each point in the source polygon
 			itPoint = polSrc.iterator();
 			while(itPoint.hasNext())
@@ -265,6 +268,7 @@ class view_dyn extends Object
 		f.pack();
 		f.setVisible(true);
 
+		rh = null;
 		ch = 0;
 		while(Character.toUpperCase(ch) != 'Q')
 		{
@@ -299,9 +303,17 @@ class view_dyn extends Object
 			case 'n': fov -= fovInc; break;
 			case 'f': pollView.writeFile("viewTmp.p"); break;
 			case '?': printCamera(); break;
+			case 's':
+				if(rh == null)
+					rh = remhid.create(pollView, sw);
+				else
+					rh.set(pollView, sw);
+				rh.run();
 			}
 		}
-		// Close the JFrame
+		// Close the graphics
+		if(rh != null)
+			rh.close();
 		f.dispose();
 	}
 }

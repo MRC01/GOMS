@@ -6,11 +6,13 @@
 *.ko
 *.obj
 *.elf
+*.class
 
 # Linker output
 *.ilk
 *.map
 *.exp
+*.jar
 
 # Precompiled Headers
 *.gch

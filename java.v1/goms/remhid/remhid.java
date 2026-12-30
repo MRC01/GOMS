@@ -3,6 +3,12 @@
 	Input is a picture that has been view-transformed:
 	assumes camera is at +infinity on Z axis, looking toward origin,
 	X and Y both range -1 to +1
+
+	This can be run from the command-line
+	It can also be run from another program by calling
+		rh = remhid.create(PolyList, ScreenWorld)
+	Then you can call run() as many times as you want,
+	updating ScreenWorld in between to get different views of the picture.
 */
 
 package goms.remhid;
@@ -14,7 +20,7 @@ import goms.*;
 
 public class remhid extends Object
 {
-	public static void main (String args[]) throws Exception
+	public static void main(String args[]) throws Exception
 	{
 		remhid	me;
 
@@ -25,17 +31,29 @@ public class remhid extends Object
 			System.exit(1);
 		}
 		me = new remhid();
-		me.run(args);
+		me.init(args);
+		me.run();
+		// Done; wait for user keyboard entry
+		System.in.read();
+		me.f.dispose();
 	}
 
-	// This is a performance-intensive operation, so track how long it takes to run.
-	protected void run(String args[]) throws Exception
+	public static remhid create(PolyList pl, ScreenWorld s)
 	{
-		int		i,
-				row, rowBlock;
-		long	t1, t2, t3;
+		return create(pl, s, 0);
+	}
 
-		t1 = System.nanoTime();
+	public static remhid create(PolyList pl, ScreenWorld s, int t)
+	{
+		remhid	me;
+
+		me = new remhid();
+		me.init(pl, s, t);
+		return me;
+	}
+
+	protected void init(String args[]) throws Exception
+	{
 		// Read the picture
 		pollSrc = PolyList.readFile(args[0]);
 		if(pollSrc.isEmpty())
@@ -46,11 +64,24 @@ public class remhid extends Object
 		if(args.length == 2)
 			tCount = Integer.valueOf(args[1]);
 		else
-			tCount = Runtime.getRuntime().availableProcessors() / 2;
+			tCount = 0;
 		setZScaleColor(pollSrc);
 
 		// Initialize the graphics
 		sw = new ScreenWorld(GrPanel.DEFAULT_WIDTH, GrPanel.DEFAULT_HEIGHT);
+		init(pollSrc, sw, tCount);
+	}
+
+	protected void init(PolyList pl, ScreenWorld s, int t)
+	{
+		int		i,
+				row, rowBlock;
+
+		sw = s;
+		if(t < 1)
+			tCount = Runtime.getRuntime().availableProcessors() / 2;
+		else
+			tCount = t;
 		f = new JFrame("GOMS remhid");
 		f.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
 		f.setSize(sw.sXsize, sw.sYsize);
@@ -80,23 +111,44 @@ public class remhid extends Object
 			else
 				worker[i].yEnd = row + rowBlock;
 		}
-		t2 = System.nanoTime();
+		set(pl, sw);
+	}
+
+	public void set(PolyList pl, ScreenWorld s)
+	{
+		sw = s;
+		pollSrc = pl;
+		pollSrc.setExtents();
+		setZScaleColor(pollSrc);
+	}
+
+	public void close()
+	{
+		f.dispose();
+	}
+
+	public void run()
+	{
+		int		i;
+
+		gr.clearScreen();
 		/*	Run the threads & wait for them to finish
 			The main code is in class RHWorker (q.v.).
 		*/
-		for(i = 0; i < tCount; i++)
-			worker[i].start();
-		for(i = 0; i < tCount; i++)
-			worker[i].join();
+		try
+		{
+			for(i = 0; i < tCount; i++)
+				worker[i].start();
+			for(i = 0; i < tCount; i++)
+				worker[i].join();
+		}
+		catch(Exception e)
+		{
+			e.printStackTrace();
+		}
 		// Show the image the threads created
 		gr.swapBuf();
 		gr.showPanel();
-		// Done; wait for user keyboard entry
-		t3 = System.nanoTime();
-		System.out.printf("Threads: %d. Nanos: Setup %,d, Process & draw: %,d\n\r"
-				, tCount, t2-t1, t3-t2);
-		System.in.read();
-		f.dispose();
 	}
 
 	int			tCount;
