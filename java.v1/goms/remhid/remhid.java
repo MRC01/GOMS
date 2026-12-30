@@ -27,7 +27,7 @@ public class remhid extends Object
 		if(args.length < 1 || args.length > 2) {
 			System.out.println("Use: remhid VIEW_FILE [THREADS]\r");
 			System.out.println("\tremoves hidden lines from VIEW_FILE\r");
-			System.out.println("\tTHREADS: number of threads; optional, default is # of cores\r");
+			System.out.println("\tTHREADS: number of threads; optional, default is half the cores\r");
 			System.exit(1);
 		}
 		me = new remhid();
@@ -36,20 +36,6 @@ public class remhid extends Object
 		// Done; wait for user keyboard entry
 		System.in.read();
 		me.f.dispose();
-	}
-
-	public static remhid create(PolyList pl, ScreenWorld s)
-	{
-		return create(pl, s, 0);
-	}
-
-	public static remhid create(PolyList pl, ScreenWorld s, int t)
-	{
-		remhid	me;
-
-		me = new remhid();
-		me.init(pl, s, t);
-		return me;
 	}
 
 	protected void init(String args[]) throws Exception
@@ -70,6 +56,20 @@ public class remhid extends Object
 		// Initialize the graphics
 		sw = new ScreenWorld(GrPanel.DEFAULT_WIDTH, GrPanel.DEFAULT_HEIGHT);
 		init(pollSrc, sw, tCount);
+	}
+
+	public static remhid create(PolyList pl, ScreenWorld s)
+	{
+		return create(pl, s, 0);
+	}
+
+	public static remhid create(PolyList pl, ScreenWorld s, int t)
+	{
+		remhid	me;
+
+		me = new remhid();
+		me.init(pl, s, t);
+		return me;
 	}
 
 	protected void init(PolyList pl, ScreenWorld s, int t)
@@ -212,10 +212,13 @@ public class remhid extends Object
 		itPoll = poll.iterator();
 		while(itPoll.hasNext())
 		{
-			iSecIdx = 0;
-			iSecPts.assign(Vector.zero());
 			pol = itPoll.next();
 			pol_id = pol.getID();
+			if(pol_id.hashCode() == 0)
+				// polygons having ID 0 should be skipped
+				continue;
+			iSecIdx = 0;
+			iSecPts.assign(Vector.zero());
 			itPnt = pol.iterator();
 			if(itPnt.hasNext())
 			{
@@ -306,7 +309,13 @@ public class remhid extends Object
 			e.z1 = iSecPts.v[idx + 1];
 			e.x2 = iSecPts.v[2 - idx];
 			e.z2 = iSecPts.v[3 - idx];
-			e.dz = (e.z2 - e.z1) / (e.x2 - e.x1);
+			if(e.x1 == e.x2)
+				if(e.z2 < e.z1)
+						e.dz = -Double.MAX_VALUE;
+					else
+						e.dz = Double.MAX_VALUE;
+			else
+				e.dz = (e.z2 - e.z1) / (e.x2 - e.x1);
 		}
 		el.put(e.id, e);
 	}

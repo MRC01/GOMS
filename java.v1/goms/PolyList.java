@@ -53,6 +53,7 @@ public class PolyList extends LinkedList<PointList>
 			id = 0;
 			pol = null;
 			rc = new PolyList();
+			rc.resetExtents();
 			while(f.hasNext())
 			{
 				tok = f.next();
@@ -98,6 +99,7 @@ public class PolyList extends LinkedList<PointList>
 		PointList	pl;
 		Vector		p;
 
+		resetExtents();
 		it1 = iterator();
 		while(it1.hasNext())
 		{
@@ -127,11 +129,17 @@ public class PolyList extends LinkedList<PointList>
 			maxZ = z;
 	}
 
+	protected void resetExtents()
+	{
+		minX = Double.MAX_VALUE;
+		minY = Double.MAX_VALUE;
+		minZ = Double.MAX_VALUE;
+		maxX = -Double.MAX_VALUE;
+		maxY = -Double.MAX_VALUE;
+		maxZ = -Double.MAX_VALUE;
+	}
+
 	// The max extents of the picture, useful for scaling & coloring
-	public double	minX = Double.MAX_VALUE
-					, minY = Double.MAX_VALUE
-					, minZ = Double.MAX_VALUE
-					, maxX = -Double.MAX_VALUE
-					, maxY = -Double.MAX_VALUE
-					, maxZ = -Double.MAX_VALUE;
+	public double	minX, minY, minZ,
+					maxX, maxY, maxZ;
 }

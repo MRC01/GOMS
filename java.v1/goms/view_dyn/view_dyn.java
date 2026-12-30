@@ -211,6 +211,8 @@ class view_dyn extends Object
 		p.add(a1);
 		p.add(a2);
 		p.setColor(c);
+		// Give axis lines ID 0 to indicate they're not part of the picture
+		p.setID(Integer.valueOf(0));
 		pl.add(p);
 	}
 
