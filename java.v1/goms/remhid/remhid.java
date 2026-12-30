@@ -1,7 +1,8 @@
 /*	File: rem_hid.java
 	Removes hidden lines from a polygon file (picture).
 	Input is a picture that has been view-transformed:
-	assumes camera is at +infinity on Z axis, looking toward origin.
+	assumes camera is at +infinity on Z axis, looking toward origin,
+	X and Y both range -1 to +1
 */
 
 package goms.remhid;
@@ -49,19 +50,19 @@ public class remhid extends Object
 		setZScaleColor(pollSrc);
 
 		// Initialize the graphics
-		SetWorldScreenRatios();
+		sw = new ScreenWorld(GrPanel.DEFAULT_WIDTH, GrPanel.DEFAULT_HEIGHT);
 		f = new JFrame("GOMS remhid");
 		f.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-		f.setSize(sXmax, sYmax);
+		f.setSize(sw.sXsize, sw.sYsize);
 		gr = new GrPanel();
-		gr.init(sXmax, sYmax);
+		gr.init(sw.sXsize, sw.sYsize);
 		f.add(gr);
 		f.pack();
 		f.setVisible(true);
 
 		// Set up the worker threads
 		worker = new RHWorker[tCount];
-		rowBlock = sYmax / tCount;
+		rowBlock = sw.sYsize / tCount;
 		for(i = 0; i < tCount; i++)
 		{
 			worker[i] = new RHWorker();
@@ -74,7 +75,7 @@ public class remhid extends Object
 				/* The last thread goes to the end of the screen,
 				 * so it has a few extra rows if screen size is not an exact multiple of thread count.
 				*/
-				worker[i].yEnd = sYmax;
+				worker[i].yEnd = sw.sYsize;
 			}
 			else
 				worker[i].yEnd = row + rowBlock;
@@ -98,13 +99,9 @@ public class remhid extends Object
 		f.dispose();
 	}
 
-	int			sXmax, sYmax,
-				sXhalf, sYhalf,
-				tCount;
-	double		S_Wxrat, S_Wyrat,
-				W_Sxrat, W_Syrat,
-				zColorScaleMult, zColorScalePlus,
-				asp_ratio;
+	int			tCount;
+	double		zColorScaleMult, zColorScalePlus;
+	ScreenWorld	sw;
 	PolyList	pollSrc;
 	RHWorker	worker[];
 	JFrame		f;
@@ -217,7 +214,10 @@ public class remhid extends Object
 			w2 = Vector.diff(t2, p);
 			d1 = v.dotProd(w1);
 			d2 = v.dotProd(w2);
-			i_loc = Math.abs(d1 / (d1 - d2));
+			if(d1 != d2)
+				i_loc = Math.abs(d1 / (d1 - d2));
+			else
+				i_loc = Double.MAX_VALUE;
 			// X coord of intersection
 			iSecPts.v[iSecIdx] = t1.v[0] + i_loc * (t2.v[0] - t1.v[0]);
 			// Z coord of intersection
@@ -257,36 +257,6 @@ public class remhid extends Object
 			e.dz = (e.z2 - e.z1) / (e.x2 - e.x1);
 		}
 		el.put(e.id, e);
-	}
-
-	protected void SetWorldScreenRatios()
-	{
-		sXmax = GrPanel.DEFAULT_WIDTH;
-		sYmax = GrPanel.DEFAULT_HEIGHT;
-		asp_ratio = (double)sXmax / (double)sYmax;
-		sXhalf = sXmax / 2;
-		sYhalf = sYmax / 2;
-		S_Wyrat = 2.0 / sYmax;
-		W_Syrat = sYmax / 2.0;
-		S_Wxrat = asp_ratio / (double)sXhalf;
-		W_Sxrat = (double)sXhalf / asp_ratio;
-	}
-
-	protected double StoWx(int x)
-	{
-		return (double)(x - sXhalf) * S_Wxrat;
-	}
-	protected double StoWy(int y)
-	{
-		return (double)(sYhalf - y) * S_Wyrat;
-	}
-	protected double WtoSx(double x)
-	{
-		return (x + asp_ratio) * W_Sxrat;
-	}
-	protected double WtoSy(double y)
-	{
-		return (1.0 - y) * W_Syrat;
 	}
 
 	// Return a color shade for the given z value

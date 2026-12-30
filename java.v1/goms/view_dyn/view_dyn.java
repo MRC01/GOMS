@@ -44,9 +44,8 @@ class view_dyn extends Object
 			zAxis = new Vector(0.0, 0.0, 10.0);
 	double	fov = 75.0*Math.PI/180.0,
 			npd = 1.0,
-			fpd = 20,
-			sx, sy, xe, ye, W_Sxrat, W_Syrat;
-	int		Sxsize, Sysize;
+			fpd = 20;
+	ScreenWorld	sw;
 	Matrix		viewTForm;
 	PolyList	pollSrc, pollView;
 	JFrame		f;
@@ -146,15 +145,13 @@ class view_dyn extends Object
 		This also means inverting the Y-coordinates
 	*/
 	void drawLine(GrPanel gr, Vector wp1, Vector wp2, Color c) {
-		Vector	sp1, sp2;
+		int		x1, y1, x2, y2;
 
-		sp1 = new Vector();
-		sp2 = new Vector();
-		sp1.v[0] = (wp1.v[0]-sx) * W_Sxrat;
-		sp2.v[0] = (wp2.v[0]-sx) * W_Sxrat;
-		sp1.v[1] = (sy-wp1.v[1]) * W_Syrat + Sysize;
-		sp2.v[1] = (sy-wp2.v[1]) * W_Syrat + Sysize;
-		gr.drawLine(sp1, sp2, c);
+		x1 = sw.WtoSx(wp1.v[0]);
+		y1 = sw.WtoSy(wp1.v[1]);
+		x2 = sw.WtoSx(wp2.v[0]);
+		y2 = sw.WtoSy(wp2.v[1]);
+		gr.drawLine(x1, y1, x2, y2, c);
 	}
 
 	/*	Draw the given PolyList
@@ -217,8 +214,7 @@ class view_dyn extends Object
 	public void run(String args[]) throws Exception
 	{
 		int		ch, i;
-		double	xInc,yInc,zInc,fovInc,
-				asp_ratio;
+		double	xInc,yInc,zInc,fovInc;
 
 		// Read the picture
 		pollSrc = PolyList.readFile(args[0]);
@@ -254,25 +250,17 @@ class view_dyn extends Object
 				System.exit(1);
 			}
 		}
-		Sxsize = GrPanel.DEFAULT_WIDTH;
-		Sysize = GrPanel.DEFAULT_HEIGHT;
-		asp_ratio = (double)Sxsize / (double)Sysize;
-		sx = -asp_ratio;
-		xe = asp_ratio;
-		sy = -1.0;
-		ye = 1.0;
-		xInc = (xe-sx)/20.0;
-		yInc = (ye-sy)/20.0;
+		sw = new ScreenWorld(GrPanel.DEFAULT_WIDTH, GrPanel.DEFAULT_HEIGHT);
+		xInc = (sw.wXsize)/20.0;
+		yInc = (sw.wYsize)/20.0;
 		zInc = yInc;
 		fovInc = Math.PI/180.0;
-		W_Sxrat = (double)Sxsize/(double)(xe-sx);
-		W_Syrat = (double)Sysize/(double)(ye-sy);
 		// Initialize the graphics screen
 		f = new JFrame("GOMS view_dyn");
 		f.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-		f.setSize(Sxsize, Sysize);
+		f.setSize(sw.sXsize, sw.sYsize);
 		gr = new GrPanel();
-		gr.init(Sxsize, Sysize);
+		gr.init(sw.sXsize, sw.sYsize);
 		f.add(gr);
 		f.pack();
 		f.setVisible(true);

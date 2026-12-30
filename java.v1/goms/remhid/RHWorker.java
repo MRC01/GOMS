@@ -45,16 +45,16 @@ public class RHWorker
 			// Draw the picture
 			for(y = w.yStart; y < w.yEnd; y++)
 			{
-				yW = w.rh.StoWy(y);
+				yW = w.rh.sw.StoWy(y);
 				edgeSL = w.rh.buildEL(yW, w.rh.pollSrc);
 				if(!edgeSL.isEmpty())
 				{
 					oldx = 0;
 					oldEdge = null;
 					edgeAct = new EdgeList();
-					for(x = 0; x < w.rh.sXmax; x++)
+					for(x = 0; x < w.rh.sw.sXend; x++)
 					{
-						xW = w.rh.StoWx(x);
+						xW = w.rh.sw.StoWx(x);
 						// add to Active, all edges that this X point has reached
 						itEl = edgeSL.values().iterator();
 						while(itEl.hasNext())
