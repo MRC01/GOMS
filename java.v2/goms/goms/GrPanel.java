@@ -1,24 +1,22 @@
-package goms.gui;
+package goms;
 
 import java.awt.*;
 import java.awt.event.*;
 import java.awt.image.*;
 import javax.swing.*;
 
-import goms.*;
-
-/** This is the GUI's root panel, used to draw graphics.
+/** This is a panel used to draw graphics.
  */
-public class PanelRoot extends JPanel
+public class GrPanel extends JPanel
 {
 
-	ScreenWorld		itsSize;
 	boolean			bufModeDual;
 	int				idxImgScr, idxImgBuf;
 	BufferedImage	bufImg[];
 	Graphics		gphImg[];
+	ScreenWorld		itsSize;
 
-	public PanelRoot() throws Exception
+	public GrPanel() throws Exception
 	{
 		super();
 		itsSize = new ScreenWorld();
@@ -49,12 +47,12 @@ public class PanelRoot extends JPanel
 		return new Dimension(itsSize.sXsize, itsSize.sYsize);
 	}
 
+	/*	When resized, redefine the Screen-World coordinates
+		And create new image buffers and graphics.
+	*/
 	public void resized()
 	{
-		// Get this panel's size, not the JFrame's size
-		init(getWidth(), getHeight(), bufModeDual);
-		//MRC:debug
-		//System.err.printf("size: root %d,%d\n",getWidth(), getHeight());
+		init(getWidth(), getHeight());
 	}
 
 	// Java Swing calls this to draw the screen.
@@ -103,6 +101,22 @@ public class PanelRoot extends JPanel
 			gphImg[idxImgBuf].setColor(c);
 			gphImg[idxImgBuf].drawLine(x1, y1, x2, y2);
 		}
+	}
+
+	// Draw line giving world coordinates
+	public void drawLineWC(Vector p1, Vector p2, Color c)
+	{
+		drawLineWC(p1.v[0], p1.v[1], p2.v[0], p2.v[1], c);
+	}
+	public void drawLineWC(double x1, double y1, double x2, double y2, Color c)
+	{
+		int		x1s, y1s, x2s, y2s;
+
+		x1s = itsSize.WtoSx(x1);
+		y1s = itsSize.WtoSy(y1);
+		x2s = itsSize.WtoSx(x2);
+		y2s = itsSize.WtoSy(y2);
+		drawLine(x1s, y1s, x2s, y2s, c);
 	}
 
 	/* Call this to swap the image buffers.

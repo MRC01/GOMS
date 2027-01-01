@@ -1,0 +1,38 @@
+<project default="all">
+	<property environment="env"/>
+	<property name="bin.dir" value="bin"/>
+	<property name="cp" value="${bin.dir}"/>
+	<property name="javacargs" value="-Xlint:all,-serial,-rawtypes"/>
+	<target name="dirs">
+		<mkdir dir="${bin.dir}"/>
+	</target>
+
+	<target name="all" depends="dirs,main,jar"/>
+
+	<target name="main" depends="gui, goms">
+		<javac includeantruntime="false" classpath="${cp}" debug="on" srcdir="main" destdir="${bin.dir}">
+			<compilerarg value="${javacargs}"/>
+		</javac>
+	</target>
+
+	<target name="gui" depends="goms">
+		<javac includeantruntime="false" classpath="${cp}" debug="on" srcdir="gui" destdir="${bin.dir}">
+			<compilerarg value="${javacargs}"/>
+		</javac>
+	</target>
+
+	<target name="goms">
+		<javac includeantruntime="false" classpath="${cp}" debug="on" srcdir="goms" destdir="${bin.dir}">
+			<compilerarg value="${javacargs}"/>
+		</javac>
+	</target>
+
+	<target name="clean">
+		<delete dir="${bin.dir}"/>
+	</target>
+
+	<target name="jar" depends="main">
+		<jar destfile="${bin.dir}/goms.jar" basedir="${bin.dir}" excludes="goms.jar" manifest="manifest.txt">
+		</jar>
+	</target>
+</project>

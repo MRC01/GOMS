@@ -14,13 +14,15 @@ public class MainGui extends Container implements ActionListener
 	protected static MainGui	ourSelf;
 
 	// GUI stuff
-	PanelRoot		itsRoot;
+	GrPanel			itsRoot;
 	JFrame			itsFrame;
 	// Main menu
 	JMenuBar		itsMenuBar;
 	JMenu			itsMenuFile, itsMenuHelp;
 	JMenuItem		itsMFNew, itsMFOpen, itsMFSave, itsMFExit,
 					itsMHAbout;
+
+	PicView			itsPicView;
 
 	public static MainGui create(JFrame f)
 	{
@@ -67,7 +69,7 @@ public class MainGui extends Container implements ActionListener
 			itsMHAbout = newMenuItem(itsMenuHelp, "About", 'A');
 
 			// Create panels.
-			itsRoot = new PanelRoot();
+			itsRoot = new GrPanel();
 
 			// Lay out the panel
 			gbc.fill = GridBagConstraints.BOTH;
@@ -85,6 +87,14 @@ public class MainGui extends Container implements ActionListener
 		}
 	}
 
+	protected void setPicViewPolyList(PolyList p)
+	{
+		if(itsPicView == null)
+			itsPicView = PicView.create(itsRoot, p);
+		else
+			itsPicView.init(itsRoot, p);
+		itsPicView.draw();
+	}
 
 	/*	About to shut down - last chance to ask user about saving.
 		The default window close behavior has been set to do nothing,
@@ -97,7 +107,11 @@ public class MainGui extends Container implements ActionListener
 
 	public void resized()
 	{
+		// First resize the root panel
 		itsRoot.resized();
+		// Next tell the picture-view it's been resized
+		if(itsPicView != null)
+			itsPicView.resized();
 	}
 
 	public void actionPerformed(ActionEvent ev)
@@ -195,7 +209,12 @@ public class MainGui extends Container implements ActionListener
 
 	protected PolyList fileOpen()
 	{
-		return fileOpen(null);
+		PolyList	rc;
+
+		rc = fileOpen(null);
+		if(rc != null)
+			setPicViewPolyList(rc);
+		return rc;
 	}
 
 	// Uses JFileChooser to select a file, then loads that file
