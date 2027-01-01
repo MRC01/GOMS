@@ -1,7 +1,6 @@
 /*	File: Matrix.java
 	Handles matrix operations for GOMS
 */
-
 package goms;
 
 public class Matrix extends Object

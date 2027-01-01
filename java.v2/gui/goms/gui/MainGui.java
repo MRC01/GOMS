@@ -1,3 +1,6 @@
+/*	This is the main GUI class, the primary container that fills the JFrame.
+	It instantiates & arranges the other GUI elements.
+*/
 package goms.gui;
 
 import java.io.*;
@@ -7,8 +10,6 @@ import javax.swing.*;
 
 import goms.*;
 
-// This is the main GUI class, the primary container that fills the JFrame.
-// It instantiates & arranges the other GUI elements.
 public class MainGui extends Container implements ActionListener
 {
 	protected static MainGui	ourSelf;
@@ -77,9 +78,6 @@ public class MainGui extends Container implements ActionListener
 			gbc.weighty = 1;
 			gbc.weightx = 1;
 			add(itsRoot, gbc);
-
-			// (re)set / initialize the gui to the data
-			itsRoot.resetAll();
 		}
 		catch(Exception e)
 		{
@@ -186,8 +184,6 @@ public class MainGui extends Container implements ActionListener
 		try
 		{
 			// TODO: Create a new picture
-			if(notifyGui)
-				itsRoot.resetAll();
 		}
 		catch(Exception e)
 		{

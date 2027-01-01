@@ -1,9 +1,19 @@
-/*	File: view_dyn.java
-	Applies the camera transforamtion to a picture, without clipping.
-	Read-only, does not modify the picture.
-	Shows the picture and allows user to view interactively.
-*/
+/*	File: PicView.java
 
+	Has a Picture (PolyList), a Camera definition (CameraDef), and a graphics panel (GrPanel).
+
+	Creates and displays a view of the picture as seen from the given camara def.
+	This is non-destructive - it keeps two pictures: one original, the other transformed.
+	Thus it can move around by calling "updateCam()" and "draw()".
+
+	Main public methods:
+		create()/init() - initialize it
+		draw() - draw it
+		resized() - notify it that the screen size changed
+		updateCam() - give it a new (different) Camera definition
+
+	Note on resizing: always ensure its GrPanel is updated BEFORE this PicView is updated.
+*/
 package goms;
 
 import java.util.Iterator;
@@ -12,6 +22,7 @@ import javax.swing.*;
 
 public class PicView extends Object
 {
+	boolean		itsAddAxis;
 	CameraDef	itsCam;
 	Matrix		itsViewTform;
 	PolyList	itsPollSrc, itsPollView;
@@ -20,6 +31,11 @@ public class PicView extends Object
 				itsYaxis = new Vector(0.0, 10.0, 0.0),
 				itsZaxis = new Vector(0.0, 0.0, 10.0);
 	GrPanel		itsGP;
+
+	public PicView()
+	{
+		itsAddAxis = true;
+	}
 
 	public static PicView create(GrPanel gr, PolyList poll)
 	{
@@ -41,10 +57,13 @@ public class PicView extends Object
 	{
 		itsPollSrc = poll;
 		itsGP = gr;
-		// Add X, Y, Z axes to the picture
-		addAxisLine(itsPollSrc, itsOrigin, itsXaxis, Color.RED);
-		addAxisLine(itsPollSrc, itsOrigin, itsYaxis, Color.GREEN);
-		addAxisLine(itsPollSrc, itsOrigin, itsZaxis, Color.BLUE);
+		if(itsAddAxis)
+		{
+			// Add X, Y, Z axes to the picture
+			addAxisLine(itsPollSrc, itsOrigin, itsXaxis, Color.RED);
+			addAxisLine(itsPollSrc, itsOrigin, itsYaxis, Color.GREEN);
+			addAxisLine(itsPollSrc, itsOrigin, itsZaxis, Color.BLUE);
+		}
 		updateCam(c);
 	}
 

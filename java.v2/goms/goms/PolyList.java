@@ -1,7 +1,6 @@
 /*	File: PolyList.java
 	A list of polygons - typically, an entire picture
 */
-
 package goms;
 
 import java.io.*;

@@ -1,3 +1,10 @@
+/*	This is a panel used to draw graphics.
+	It supports single or double-buffering (double is default).
+
+	It has methods to init(), set points, draw lines, etc.
+
+	It requires resize() notifications so it can adjust its Screen-World coordinates.
+*/
 package goms;
 
 import java.awt.*;
@@ -5,8 +12,6 @@ import java.awt.event.*;
 import java.awt.image.*;
 import javax.swing.*;
 
-/** This is a panel used to draw graphics.
- */
 public class GrPanel extends JPanel
 {
 
@@ -132,20 +137,5 @@ public class GrPanel extends JPanel
 	public void showPanel()
 	{
 		repaint();
-	}
-
-	// Tell all panels to reset their data (a hard "revertAll")
-	public void resetAll() throws Exception
-	{
-	}
-
-	// Apply the GUI to the data - implemented by subclasses
-	public void applyAll()
-	{
-	}
-
-	// Revert the GUI to the data - implemented by subclasses
-	public void revertAll()
-	{
 	}
 }

@@ -1,3 +1,7 @@
+/*	GomsMain: the execution entry point for the GOMS application.
+	This public class is just a wrapper that reads cmd line args and launches MainGui.
+	The main class is MainGui.
+*/
 package goms;
 
 import java.awt.*;
@@ -8,11 +12,6 @@ import java.util.*;
 
 import goms.gui.*;
 
-/*	GomsMain: the execution entry point for the GOMS application.
-  * This public class is just a wrapper that reads cmd line args and launches MainGui.
-  * The main class is MainGui.
-  *
-*/
 public class GomsMain
 {
 	public static MainGui	ourMainGui;

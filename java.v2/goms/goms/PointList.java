@@ -1,7 +1,6 @@
 /*	File: PointList.java
 	A list of points - typically, a polygon
 */
-
 package goms;
 
 import java.util.*;

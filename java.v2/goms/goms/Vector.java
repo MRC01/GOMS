@@ -2,7 +2,6 @@
 	Handles vector operations for GOMS.
 	Each instance can be a vector, or just a point.
 */
-
 package goms;
 
 public class Vector extends Object

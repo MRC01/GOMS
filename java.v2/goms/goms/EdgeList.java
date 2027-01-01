@@ -9,11 +9,9 @@
  	CAVEATS: If the clipping point on the scan line lies in the plane
  		of any polygon in the picture, this program will crash!
 */
-
 package goms;
 
 import java.util.*;
-import java.awt.Color;
 
 public class EdgeList extends LinkedHashMap<Object,Edge>
 {

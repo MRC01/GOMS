@@ -5,7 +5,6 @@
 		x2, z2:	right-most
  		dz:	the Z-X slope of the edge (z2 -z1)/(x2 - x1)
 */
-
 package goms;
 
 public class Edge extends Object

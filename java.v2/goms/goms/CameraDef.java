@@ -1,7 +1,8 @@
 /*	File: CameraDef.java
 	The definition of a camera: postion, center of attention, etc.
+	Everything is in world coordinates.
+	The default constructor gives a typical oblique view.
 */
-
 package goms;
 
 public class CameraDef extends Object
@@ -11,7 +12,7 @@ public class CameraDef extends Object
 
 	public CameraDef()
 	{
-		init(1.0, 1.0, 10.0
+		init(2.0, 1.0, 10.0
 				, 0.0, 0.0, 0.0
 				, 75.0, 1.0, 20.0);
 	}
