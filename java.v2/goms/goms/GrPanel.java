@@ -12,15 +12,17 @@ import java.awt.event.*;
 import java.awt.image.*;
 import javax.swing.*;
 
+import goms.tools.PicView;
+
 public class GrPanel extends JPanel
 {
 	protected static final int MIN_SIZE = 1;
 
+	public ScreenWorld	itsSize;
 	boolean			bufModeDual;
 	int				idxImgScr, idxImgBuf;
 	BufferedImage	bufImg[];
 	Graphics		gphImg[];
-	ScreenWorld		itsSize;
 	PicView			itsPicView;
 
 	public GrPanel() throws Exception

@@ -7,8 +7,8 @@ package goms;
 
 public class CameraDef extends Object
 {
-	Vector	cpos, catt;
-	double	fov, npd, fpd;
+	public Vector	cpos, catt;
+	public double	fov, npd, fpd;
 
 	public CameraDef()
 	{

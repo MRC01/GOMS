@@ -1,62 +1,61 @@
 /*	File: PicView.java
 
-	Has a Picture (PolyList), a Camera definition (CameraDef), and a graphics panel (GrPanel).
+	Is a PicView with a Camera definition (CameraDef).
 
-	Creates and displays a view of the picture as seen from the given camara def.
+	It transforms the given picture according to the CameraDef, showing that transformation.
 	This is non-destructive - it keeps two pictures: one original, the other transformed.
 	Thus it can move around by calling "updateCam()" and "draw()".
 
 	Main public methods:
-		create()/init() - initialize it
-		draw() - draw it
-		resized() - notify it that the screen size changed
 		updateCam() - give it a new (different) Camera definition
-
-	Note on resizing: always ensure its GrPanel is updated BEFORE this PicView is updated.
 */
-package goms;
+package goms.tools;
 
 import java.util.Iterator;
 import java.awt.Color;
 
-public class PicView extends Object
+import goms.*;
+
+public class PicViewStick extends PicView
 {
 	boolean		itsAddAxis;
 	CameraDef	itsCam;
 	Matrix		itsViewTform;
-	PolyList	itsPollSrc, itsPollView;
+	PolyList	itsPollSrc;
 	Vector		itsOrigin = new Vector(0.0, 0.0, 0.0),
 				itsXaxis = new Vector(10.0, 0.0, 0.0),
 				itsYaxis = new Vector(0.0, 10.0, 0.0),
 				itsZaxis = new Vector(0.0, 0.0, 10.0);
-	GrPanel		itsGP;
 
-	public PicView()
+	public PicViewStick()
 	{
+		super();
 		itsAddAxis = true;
 	}
 
-	public static PicView create(GrPanel gr, PolyList poll)
+	public static PicViewStick create(GrPanel gr, PolyList poll)
 	{
 		return create(gr, poll, null);
 	}
-	public static PicView create(GrPanel gr, PolyList poll, CameraDef c)
+	public static PicViewStick create(GrPanel gr, PolyList poll, CameraDef c)
 	{
-		PicView		rc;
-		rc = new PicView();
+		PicViewStick	rc;
+
+		rc = new PicViewStick();
 		rc.init(gr, poll, c);
 		return rc;
 	}
 
+	@Override
 	public void init(GrPanel gr, PolyList poll)
 	{
 		init(gr, poll, null);
 	}
 	public void init(GrPanel gr, PolyList poll, CameraDef c)
 	{
-		itsPollSrc = poll;
-		itsGP = gr;
-		itsGP.setPicView(this);
+		super.init(gr, poll);
+		// The given PolyList becomes the source
+		itsPollSrc = itsPic;
 		if(itsAddAxis)
 		{
 			// Add X, Y, Z axes to the picture
@@ -73,25 +72,7 @@ public class PicView extends Object
 		// Compute the view transform
 		itsViewTform = buildCamTform();
 		// Apply it to the source to create the view
-		itsPollView = applyCamTform();
-	}
-
-	/*	The screen was resized.
-		The graphics panel is already notified and ready,
-		so tell this picture to redraw.
-	*/
-	public void resized()
-	{
-		draw();
-	}
-
-	public void draw()
-	{
-		// Draw and show the view
-		itsGP.clearScreen();
-		drawPic();
-		itsGP.swapBuf();
-		itsGP.showPanel();
+		itsPic = applyCamTform();
 	}
 
 	/*	Build camera transformation matrix
@@ -183,43 +164,6 @@ public class PicView extends Object
 			rc.add(polTgt);
 		}
 		return rc;
-	}
-
-	/*	Draw the given PolyList
-	*/
-	protected void drawPic()
-	{
-		Color		c;
-		Vector		vec, Wvold, Wfv;
-		PointList	pol;
-		Iterator<PointList>	itPoly;
-		Iterator<Vector>	itPoint;
-
-		Wfv = new Vector();
-		Wvold = new Vector();
-		// Iterate through the polygons
-		itPoly = itsPollView.iterator();
-		while(itPoly.hasNext())
-		{
-			pol = itPoly.next();
-			c = pol.getColor();
-			// Iterate through the points/vectors in this polygon
-			itPoint = pol.iterator();
-			if(itPoint.hasNext())
-			{
-				// remember the first point/vector
-				vec = itPoint.next();
-				Wfv.assign(vec);
-				Wvold.assign(vec);
-				// iterate through the rest
-				while(itPoint.hasNext()) {
-					vec = itPoint.next();
-					itsGP.drawLineWC(Wvold, vec, c);
-					Wvold.assign(vec);
-				}
-				itsGP.drawLineWC(Wvold, Wfv, c);
-			}
-		}
 	}
 
 	protected void printCamera()

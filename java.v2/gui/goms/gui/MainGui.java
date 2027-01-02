@@ -9,6 +9,7 @@ import java.awt.event.*;
 import javax.swing.*;
 
 import goms.*;
+import goms.tools.*;
 
 public class MainGui extends Container implements ActionListener
 {
@@ -93,7 +94,7 @@ public class MainGui extends Container implements ActionListener
 	protected void setPicViewPolyList(PolyList p)
 	{
 		if(itsPicView == null)
-			itsPicView = PicView.create(itsRoot, p);
+			itsPicView = PicViewStick.create(itsRoot, p);
 		else
 			itsPicView.init(itsRoot, p);
 		itsPicView.draw();
