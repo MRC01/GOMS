@@ -24,6 +24,7 @@ public class MainGui extends Container implements ActionListener
 					itsMHAbout;
 
 	PicView			itsPicView;
+	String			itsLastPath = ".";
 
 	public static MainGui create(JFrame f)
 	{
@@ -231,7 +232,7 @@ public class MainGui extends Container implements ActionListener
 			JFileChooser	fcDialog;
 			int				fcRet;
 
-			fcDialog = new JFileChooser();
+			fcDialog = new JFileChooser(itsLastPath);
 			// Display the file dialog (modal)
 			if(forRead)
 				fcRet = fcDialog.showOpenDialog(this);
@@ -253,6 +254,8 @@ public class MainGui extends Container implements ActionListener
 				{
 					// load the picture
 					rc = PolyList.readFile(fil.getAbsolutePath());
+					// if we get here, it was successful, so save the path
+					itsLastPath = fil.getPath();
 				}
 				catch(Exception e)
 				{
@@ -299,10 +302,5 @@ public class MainGui extends Container implements ActionListener
 		int	rc;
 		rc = JOptionPane.showConfirmDialog(this, mBody, mTitle, JOptionPane.YES_NO_OPTION);
 		return (rc == JOptionPane.YES_OPTION);
-	}
-
-	public String inputBox(String mTitle)
-	{
-		return JOptionPane.showInputDialog(mTitle);
 	}
 }
