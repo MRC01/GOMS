@@ -103,15 +103,6 @@ public class MainGui extends Container implements ActionListener
 		itsFrame.dispose();
 	}
 
-	public void resized()
-	{
-		// First resize the root panel
-		itsRoot.resized();
-		// Next tell the picture-view it's been resized
-		if(itsPicView != null)
-			itsPicView.resized();
-	}
-
 	public void actionPerformed(ActionEvent ev)
 	{
 		String			bc;

@@ -14,18 +14,30 @@ import javax.swing.*;
 
 public class GrPanel extends JPanel
 {
+	protected static final int MIN_SIZE = 1;
 
 	boolean			bufModeDual;
 	int				idxImgScr, idxImgBuf;
 	BufferedImage	bufImg[];
 	Graphics		gphImg[];
 	ScreenWorld		itsSize;
+	PicView			itsPicView;
 
 	public GrPanel() throws Exception
 	{
 		super();
+		itsPicView = null;
 		itsSize = new ScreenWorld();
 		bufModeDual = true;
+		addComponentListener(
+				new ComponentAdapter()
+				{
+					public void componentResized(ComponentEvent ce)
+					{
+						resized();
+					}
+				}
+			);
 	}
 
 	public void init(int xs, int ys)
@@ -52,12 +64,27 @@ public class GrPanel extends JPanel
 		return new Dimension(itsSize.sXsize, itsSize.sYsize);
 	}
 
-	/*	When resized, redefine the Screen-World coordinates
-		And create new image buffers and graphics.
+	/*	When resized, redefine the Screen-World coordinates,
+		create new image buffers and graphics,
+		and tell my PicView to redraw.
 	*/
 	public void resized()
 	{
-		init(getWidth(), getHeight());
+		int		x, y;
+		x = getWidth();
+		y = getHeight();
+		if(x < MIN_SIZE)
+			x = MIN_SIZE;
+		if(y < MIN_SIZE)
+			y = MIN_SIZE;
+		init(x, y);
+		if(itsPicView != null)
+			itsPicView.resized();
+	}
+
+	public void setPicView(PicView pv)
+	{
+		itsPicView = pv;
 	}
 
 	// Java Swing calls this to draw the screen.

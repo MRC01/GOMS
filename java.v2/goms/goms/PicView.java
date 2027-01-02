@@ -18,7 +18,6 @@ package goms;
 
 import java.util.Iterator;
 import java.awt.Color;
-import javax.swing.*;
 
 public class PicView extends Object
 {
@@ -57,6 +56,7 @@ public class PicView extends Object
 	{
 		itsPollSrc = poll;
 		itsGP = gr;
+		itsGP.setPicView(this);
 		if(itsAddAxis)
 		{
 			// Add X, Y, Z axes to the picture

@@ -65,15 +65,6 @@ public class GomsMain
 					}
 				}
 			);
-		f.addComponentListener(
-				new ComponentAdapter()
-				{
-					public void componentResized(ComponentEvent ce)
-					{
-						resized();
-					}
-				}
-			);
 		ourMainGui = MainGui.create(f);
 		ourMainGui.init(fName);
 		f.setContentPane(ourMainGui);
@@ -84,11 +75,6 @@ public class GomsMain
 	public static void shutdown()
 	{
 		ourMainGui.shutdown();
-	}
-
-	public static void resized()
-	{
-		ourMainGui.resized();
 	}
 
 	// adjusts the default font size for all Swing components. Does not change the style or name.
