@@ -78,6 +78,10 @@ public class MainGui extends Container implements ActionListener
 			gbc.weighty = 1;
 			gbc.weightx = 1;
 			add(itsRoot, gbc);
+
+			// If a file was given, open it
+			if(fName != null)
+				fileOpen(fName);
 		}
 		catch(Exception e)
 		{
@@ -196,18 +200,18 @@ public class MainGui extends Container implements ActionListener
 
 	protected PolyList fileOpen()
 	{
+		return fileOpen(null);
+	}
+	protected PolyList fileOpen(String fName)
+	{
 		PolyList	rc;
+		File		f;
 
-		rc = fileOpen(null);
+		f = (fName == null ? null : new File(fName));
+		rc = getPicStreamer(f, true, false);
 		if(rc != null)
 			setPicViewPolyList(rc);
 		return rc;
-	}
-
-	// Uses JFileChooser to select a file, then loads that file
-	protected PolyList fileOpen(String fileName)
-	{
-		return getPicStreamer(true, false);
 	}
 
 	protected PolyList getPicStreamer(boolean forRead, boolean newFile)

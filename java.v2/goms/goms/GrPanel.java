@@ -29,6 +29,7 @@ public class GrPanel extends JPanel
 		itsPicView = null;
 		itsSize = new ScreenWorld();
 		bufModeDual = true;
+		init();
 		addComponentListener(
 				new ComponentAdapter()
 				{
@@ -40,6 +41,10 @@ public class GrPanel extends JPanel
 			);
 	}
 
+	public void init()
+	{
+		init(itsSize.sXsize, itsSize.sYsize);
+	}
 	public void init(int xs, int ys)
 	{
 		init(xs, ys, true);
